@@ -435,12 +435,19 @@
       text-decoration: underline;
     }
 
-    .cal-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
+    .cal-count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 999px;
       background: var(--primary);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1.15;
       margin-top: 2px;
+      letter-spacing: -0.2px;
     }
 
     .cal-detail {
@@ -1380,7 +1387,13 @@
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const todayISO = formatDateISO(new Date());
 
-      const sessionDates = new Set(sessions.map(s => s.date));
+      // Count how many sessions occurred on each date
+      const sessionDateCounts = {};
+      sessions.forEach(s => {
+        if (!s.date) return;
+        sessionDateCounts[s.date] = (sessionDateCounts[s.date] || 0) + 1;
+      });
+
       const grid = document.getElementById('calDaysGrid');
       let html = '';
 
@@ -1390,14 +1403,15 @@
 
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${ymStr}-${String(d).padStart(2, '0')}`;
-        const hasSession = sessionDates.has(iso);
+        const count = sessionDateCounts[iso] || 0;
+        const hasSession = count > 0;
         const isSelected = selectedCalDate === iso;
         const isToday = todayISO === iso;
         html += `
           <div class="cal-day ${hasSession ? 'has-session' : ''} ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''}"
                onclick="selectCalendarDate('${iso}')">
             <span>${d}</span>
-            ${hasSession ? '<span class="cal-dot"></span>' : ''}
+            ${hasSession ? `<span class="cal-count-pill">${count}x</span>` : ''}
           </div>
         `;
       }
@@ -1414,10 +1428,14 @@
       }
       const wd = getWeekdayLabel(selectedCalDate);
       const daySessions = sessions.filter(s => s.date === selectedCalDate);
+      const dayHours = daySessions.reduce((sum, item) => sum + (parseFloat(item.duration) || 0), 0);
 
       let html = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <strong style="font-size:14px;">${selectedCalDate} (${wd})</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:14px;">${selectedCalDate} (${wd})</strong>
+            <span class="badge">${daySessions.length}x${daySessions.length > 0 ? ` · ${formatHourNumber(dayHours)}h` : ''}</span>
+          </div>
           <button type="button" class="btn btn-primary btn-sm" onclick="quickAddForDate('${selectedCalDate}')">+ Add Here</button>
         </div>
       `;
