@@ -812,13 +812,13 @@
         </div>
 
         <div class="cal-grid">
+          <div class="cal-weekday">Sun</div>
           <div class="cal-weekday">Mon</div>
           <div class="cal-weekday">Tue</div>
           <div class="cal-weekday">Wed</div>
           <div class="cal-weekday">Thu</div>
           <div class="cal-weekday">Fri</div>
           <div class="cal-weekday">Sat</div>
-          <div class="cal-weekday">Sun</div>
         </div>
         <div class="cal-grid" id="calDaysGrid" style="margin-top:4px;"></div>
 
@@ -1383,7 +1383,7 @@
       document.getElementById('calMonthTitle').textContent = ymStr;
 
       const firstDayObj = new Date(calYear, calMonth, 1);
-      const startOffset = (firstDayObj.getDay() + 6) % 7;
+      const startOffset = firstDayObj.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const todayISO = formatDateISO(new Date());
 
