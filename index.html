@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🏓 Pickleball Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 清新浅蓝灰背景与移动端原生卡片质感 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: #f2f6fa;
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 统一输入框与下拉框样式 */
+        .clean-input {
+            width: 100%;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 13px;
+            font-size: 15px;
+            color: #1e293b;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-sizing: border-box;
+        }
+
+        select.clean-input {
+            appearance: none;
+            -webkit-appearance: none;
+            padding-right: 36px;
+        }
+
+        .clean-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .clean-input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* 自定义下拉箭头 */
+        .select-wrapper {
+            position: relative;
+        }
+        .select-wrapper::after {
+            content: '';
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 11px;
+            height: 11px;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%232563eb' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        /* 白色圆角卡片阴影 */
+        .soft-card {
+            background-color: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.045);
+        }
+
+        /* 轻提示气泡 */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background-color: rgba(15, 23, 42, 0.92);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+            opacity: 0;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="pb-12">
+
+    <div class="max-w-[540px] mx-auto px-4 pt-6">
+        <!-- 1. 顶部居中标题 -->
+        <header class="text-center mb-5">
+            <h1 class="text-[26px] font-bold text-[#1e3a5f] tracking-tight flex items-center justify-center gap-2">
+                <span>🏓</span>
+                <span>Pickleball Tracker</span>
+            </h1>
+            <p class="text-[13px] text-slate-500 mt-1">记录每一次挥拍 · 追踪场馆与打球习惯</p>
+        </header>
+
+        <!-- 2. 顶部三张核心统计卡片 -->
+        <section class="grid grid-cols-3 gap-2.5 mb-5">
+            <div class="soft-card py-4 px-2 text-center">
+                <div id="statTotalCount" class="text-[24px] font-bold text-[#2563eb] leading-tight">0</div>
+                <div class="text-[12px] text-slate-500 mt-1">累计打球次数</div>
+            </div>
+            <div class="soft-card py-4 px-2 text-center">
+                <div id="statTotalHours" class="text-[24px] font-bold text-[#2563eb] leading-tight">0</div>
+                <div class="text-[12px] text-slate-500 mt-1">累计小时数</div>
+            </div>
+            <div class="soft-card py-4 px-2 text-center">
+                <div id="statUniqueVenues" class="text-[24px] font-bold text-[#2563eb] leading-tight">0</div>
+                <div class="text-[12px] text-slate-500 mt-1">去过的场馆</div>
+            </div>
+        </section>
+
+        <!-- 3. 主表单卡片：+ 记录一次打球 -->
+        <section class="soft-card p-5 mb-5" id="formCard">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="formTitle" class="text-[17px] font-bold text-[#1e3a5f] flex items-center gap-1.5">
+                    <span class="text-[#2563eb] text-lg font-bold">+</span> 记录一次打球
+                </h2>
+                <button type="button" id="cancelEditBtn" class="hidden text-xs text-slate-600 hover:text-slate-900 bg-slate-100 px-3 py-1 rounded-full font-medium">
+                    取消编辑
+                </button>
+            </div>
+
+            <form id="recordForm" class="space-y-3.5">
+                <!-- 固定场次下拉选择（按 Mon-Sun 顺序排列） + 可编辑场馆输入框 -->
+                <div>
+                    <label for="presetSelect" class="block text-[13px] font-semibold text-slate-700 mb-1">
+                        固定场次（Mon–Sun） / 自定义
+                    </label>
+                    <div class="select-wrapper">
+                        <select id="presetSelect" class="clean-input">
+                            <option value="custom">Custom Venue... (自定义场馆与时间)</option>
+                            <option value="0">Tue 19:30–21:30 · One Yonge Community Recreation Centre</option>
+                            <option value="1">Fri 22:30–02:00 (+1d) · Pickleplex Pod - York Mills</option>
+                            <option value="2">Sat 12:00–14:00 · St. Lawrence Community Recreation Centre</option>
+                            <option value="3">Sun 13:30–15:30 · One Yonge Community Recreation Centre</option>
+                            <option value="4">Sun 17:45–19:45 · East Bayfront Community Recreation Centre</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 地点 / Community Centre 输入框（选固定场次自动填，也可随时修改） -->
+                <div>
+                    <label for="venueInput" class="block text-[13px] font-semibold text-slate-700 mb-1">
+                        地点 / Community Centre
+                    </label>
+                    <input type="text" id="venueInput" class="clean-input" placeholder="例如：One Yonge Community Recreation Centre" required>
+                </div>
+
+                <!-- 日期（附英文星期徽章 Mon-Sun） -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label for="dateInput" class="text-[13px] font-semibold text-slate-700">日期</label>
+                        <span id="weekdayBadge" class="text-[12px] font-semibold text-[#2563eb] bg-blue-50 px-2.5 py-0.5 rounded-full">Sun</span>
+                    </div>
+                    <input type="date" id="dateInput" class="clean-input" required>
+                </div>
+
+                <!-- 开始时间 & 结束时间（纯 24 小时制 HH:MM，支持跨午夜自动计算时长） -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="startTimeInput" class="block text-[13px] font-semibold text-slate-700 mb-1">开始时间 (24h)</label>
+                        <input type="text" id="startTimeInput" inputmode="numeric" maxlength="5" class="clean-input font-mono" placeholder="例如 19:30">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="endTimeInput" class="text-[13px] font-semibold text-slate-700">结束时间 (24h)</label>
+                            <span id="overnightBadge" class="hidden text-[11px] text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded font-semibold">+1d</span>
+                        </div>
+                        <input type="text" id="endTimeInput" inputmode="numeric" maxlength="5" class="clean-input font-mono" placeholder="例如 21:30">
+                    </div>
+                </div>
+
+                <!-- 打球时长（小时） & 打球类型 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="durationInput" class="block text-[13px] font-semibold text-slate-700 mb-1">打球时长（小时）</label>
+                        <input type="number" id="durationInput" step="0.25" min="0.25" max="24" class="clean-input" placeholder="例如 2" required>
+                    </div>
+                    <div>
+                        <label for="typeSelect" class="block text-[13px] font-semibold text-slate-700 mb-1">打球类型</label>
+                        <div class="select-wrapper">
+                            <select id="typeSelect" class="clean-input">
+                                <option value="Open Play">Open Play</option>
+                                <option value="预约">预约</option>
+                                <option value="训练">训练</option>
+                                <option value="比赛">比赛</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 备注（可选） -->
+                <div>
+                    <label for="noteInput" class="block text-[13px] font-semibold text-slate-700 mb-1">备注（可选）</label>
+                    <textarea id="noteInput" rows="2" class="clean-input resize-none" placeholder="例如：和朋友打球、练习发球等"></textarea>
+                </div>
+
+                <!-- 提交按钮 -->
+                <div class="pt-1">
+                    <button type="submit" id="submitBtn" class="w-full bg-[#2563eb] hover:bg-blue-700 active:scale-[0.99] text-white font-semibold py-3 rounded-xl shadow-sm transition text-[15px]">
+                        保存记录
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- 4. 可折叠统计概览卡片（各场馆次数排名 & 每月打球次数） -->
+        <section class="soft-card p-4 mb-5">
+            <button type="button" id="toggleStatsBtn" class="w-full flex items-center justify-between text-left">
+                <span class="text-[15px] font-bold text-[#1e3a5f] flex items-center gap-1.5">
+                    📊 统计概览 <span class="text-xs font-normal text-slate-400">场馆排名 & 月度次数</span>
+                </span>
+                <span id="statsChevron" class="text-xs text-[#2563eb] font-semibold">展开 ▼</span>
+            </button>
+
+            <div id="statsContent" class="hidden mt-4 pt-3 border-t border-slate-100 space-y-4">
+                <!-- 各场馆打球次数排名 -->
+                <div>
+                    <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">各场馆打球次数排名</h3>
+                    <div id="venueRankingList" class="space-y-2"></div>
+                </div>
+
+                <!-- 每月打球次数 -->
+                <div>
+                    <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">每月打球次数</h3>
+                    <div id="monthlyStatsList" class="space-y-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4.5 可折叠月份阅览图卡片（Mon-Sun 日历视图、年月切换、当月小计与单日明细） -->
+        <section class="soft-card p-4 mb-5" id="calendarCard">
+            <button type="button" id="toggleCalendarBtn" class="w-full flex items-center justify-between text-left">
+                <span class="text-[15px] font-bold text-[#1e3a5f] flex items-center gap-1.5">
+                    📅 月份阅览图 <span class="text-xs font-normal text-slate-400">月历打卡 & 当日明细</span>
+                </span>
+                <span id="calendarChevron" class="text-xs text-[#2563eb] font-semibold">展开 ▼</span>
+            </button>
+
+            <div id="calendarContent" class="hidden mt-4 pt-3 border-t border-slate-100 space-y-3.5">
+                <!-- 年月切换控制栏 -->
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" id="prevMonthBtn" class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition">
+                        &lt; 上个月
+                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <span id="calendarMonthTitle" class="text-sm font-bold text-[#1e3a5f] font-mono"></span>
+                        <button type="button" id="backToCurrentMonthBtn" class="text-[11px] font-semibold text-[#2563eb] bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-full transition">
+                            回到本月
+                        </button>
+                    </div>
+                    <button type="button" id="nextMonthBtn" class="text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition">
+                        下个月 &gt;
+                    </button>
+                </div>
+
+                <!-- 当月小计条 -->
+                <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 text-center">
+                    <div>
+                        <div id="calMonthSessions" class="text-sm font-bold text-[#2563eb]">0</div>
+                        <div class="text-[11px] text-slate-500">当月打球次数</div>
+                    </div>
+                    <div>
+                        <div id="calMonthHours" class="text-sm font-bold text-[#2563eb]">0</div>
+                        <div class="text-[11px] text-slate-500">当月小时数</div>
+                    </div>
+                    <div>
+                        <div id="calMonthActiveDays" class="text-sm font-bold text-emerald-600">0</div>
+                        <div class="text-[11px] text-slate-500">当月活跃天数</div>
+                    </div>
+                </div>
+
+                <!-- 星期表头（Mon-Sun） -->
+                <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400 pb-0.5">
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div>Sat</div>
+                    <div>Sun</div>
+                </div>
+
+                <!-- 日历日期格容器 -->
+                <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+                <!-- 选中日期的打球明细面板 -->
+                <div id="selectedDayDetail" class="hidden bg-slate-50 rounded-xl p-3 border border-slate-200/70"></div>
+            </div>
+        </section>
+
+        <!-- 5. 历史记录列表、排序切换、筛选与搜索 -->
+        <section class="mb-6">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-[16px] font-bold text-[#1e3a5f]">历史记录</h2>
+                    <span id="filteredCountBadge" class="text-xs text-slate-400">共 0 条</span>
+                </div>
+                <button type="button" id="sortOrderBtn" class="text-xs font-semibold text-[#2563eb] bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded-full transition">
+                    日期：新 → 旧 ↓
+                </button>
+            </div>
+
+            <!-- 月份筛选 + 类型筛选 + 搜索栏 -->
+            <div class="grid grid-cols-2 gap-2 mb-2">
+                <div class="select-wrapper">
+                    <select id="monthFilter" class="clean-input !py-2 !px-3 !text-[13px]">
+                        <option value="ALL">全部月份</option>
+                    </select>
+                </div>
+                <div class="select-wrapper">
+                    <select id="typeFilter" class="clean-input !py-2 !px-3 !text-[13px]">
+                        <option value="ALL">全部类型</option>
+                        <option value="Open Play">Open Play</option>
+                        <option value="预约">预约</option>
+                        <option value="训练">训练</option>
+                        <option value="比赛">比赛</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mb-3">
+                <input type="text" id="searchInput" class="clean-input !py-2 !px-3 !text-[13px]" placeholder="🔍 搜索场馆名称或备注关键词...">
+            </div>
+
+            <!-- 记录卡片列表容器 -->
+            <div id="historyList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 6. 底部数据管理栏（CSV 导出、JSON 备份与恢复） -->
+        <footer class="pt-3 border-t border-slate-200/80 flex items-center justify-center gap-4 text-xs text-slate-500">
+            <button type="button" id="exportCsvBtn" class="hover:text-[#2563eb] font-medium py-1.5 px-2 transition">导出 CSV</button>
+            <span class="text-slate-300">|</span>
+            <button type="button" id="backupJsonBtn" class="hover:text-[#2563eb] font-medium py-1.5 px-2 transition">备份 JSON</button>
+            <span class="text-slate-300">|</span>
+            <button type="button" id="restoreJsonBtn" class="hover:text-[#2563eb] font-medium py-1.5 px-2 transition">恢复 JSON</button>
+            <input type="file" id="jsonFileInput" accept=".json" class="hidden">
+        </footer>
+    </div>
+
+    <!-- 自定义删除确认轻量弹窗（不使用原生 confirm/alert） -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 bg-slate-900/40 z-50 flex items-center justify-center p-4">
+        <div class="soft-card p-5 w-full max-w-[320px] text-center">
+            <h3 class="text-base font-bold text-slate-800 mb-1.5">删除这条记录？</h3>
+            <p id="deleteModalText" class="text-xs text-slate-500 mb-4">删除后将无法恢复。</p>
+            <div class="flex gap-2.5">
+                <button type="button" id="cancelDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium">取消</button>
+                <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white text-sm font-medium">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轻提示 -->
+    <div id="toast"></div>
+
+    <script>
+        /**
+         * 5 个固定场次配置（严格按 Mon-Sun 顺序：Tue -> Fri -> Sat -> Sun，24小时制）
+         * weekday: 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
+         */
+        const PRESETS = [
+            {
+                id: 0,
+                venue: "One Yonge Community Recreation Centre",
+                weekday: 2, // Tue
+                startTime: "19:30",
+                endTime: "21:30",
+                duration: 2
+            },
+            {
+                id: 1,
+                venue: "Pickleplex Pod - York Mills",
+                weekday: 5, // Fri
+                startTime: "22:30",
+                endTime: "02:00",
+                duration: 3.5
+            },
+            {
+                id: 2,
+                venue: "St. Lawrence Community Recreation Centre",
+                weekday: 6, // Sat
+                startTime: "12:00",
+                endTime: "14:00",
+                duration: 2
+            },
+            {
+                id: 3,
+                venue: "One Yonge Community Recreation Centre",
+                weekday: 0, // Sun
+                startTime: "13:30",
+                endTime: "15:30",
+                duration: 2
+            },
+            {
+                id: 4,
+                venue: "East Bayfront Community Recreation Centre",
+                weekday: 0, // Sun
+                startTime: "17:45",
+                endTime: "19:45",
+                duration: 2
+            }
+        ];
+
+        const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const STORAGE_KEY = 'pickleball_tracker_records_v4';
+
+        // 首次打开时提供 2 条示例记录（与预览风格一致），用户可随时编辑或删除
+        const SAMPLE_RECORDS = [
+            {
+                id: 1700000000001,
+                date: getNearestWeekdayDate(6),
+                startTime: "12:00",
+                endTime: "14:00",
+                venue: "St. Lawrence Community Recreation Centre",
+                duration: 2,
+                type: "Open Play",
+                note: "周末常规局，双打练习"
+            },
+            {
+                id: 1700000000002,
+                date: getNearestWeekdayDate(2),
+                startTime: "19:30",
+                endTime: "21:30",
+                venue: "One Yonge Community Recreation Centre",
+                duration: 2,
+                type: "Open Play",
+                note: "晚场热身与多拍对抗"
+            }
+        ];
+
+        // 状态变量
+        let records = loadRecords();
+        let editingId = null;
+        let pendingDeleteId = null;
+        let sortDescending = true; // true: 日期新→旧, false: 日期旧→新
+        let statsExpanded = false;
+        let calendarExpanded = false;
+        let viewYear = new Date().getFullYear();
+        let viewMonth = new Date().getMonth(); // 0-11
+        let selectedCalendarDate = null; // 'YYYY-MM-DD'
+
+        // DOM 引用
+        const presetSelect = document.getElementById('presetSelect');
+        const venueInput = document.getElementById('venueInput');
+        const dateInput = document.getElementById('dateInput');
+        const weekdayBadge = document.getElementById('weekdayBadge');
+        const startTimeInput = document.getElementById('startTimeInput');
+        const endTimeInput = document.getElementById('endTimeInput');
+        const overnightBadge = document.getElementById('overnightBadge');
+        const durationInput = document.getElementById('durationInput');
+        const typeSelect = document.getElementById('typeSelect');
+        const noteInput = document.getElementById('noteInput');
+        const recordForm = document.getElementById('recordForm');
+        const formTitle = document.getElementById('formTitle');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const monthFilter = document.getElementById('monthFilter');
+        const typeFilter = document.getElementById('typeFilter');
+        const searchInput = document.getElementById('searchInput');
+        const historyList = document.getElementById('historyList');
+        const jsonFileInput = document.getElementById('jsonFileInput');
+
+        // 初始化启动
+        init();
+
+        function init() {
+            resetFormToDefault();
+            bindEvents();
+            refreshUI();
+        }
+
+        function loadRecords() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw === null) return [...SAMPLE_RECORDS];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                console.error('读取 localStorage 失败:', err);
+                return [];
+            }
+        }
+
+        function saveStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            } catch (err) {
+                console.error('保存 localStorage 失败:', err);
+            }
+        }
+
+        function bindEvents() {
+            // 1. 固定场次下拉选择变化 -> 立即自动填充场馆、日期、24h起止时间与时长
+            presetSelect.addEventListener('change', (e) => {
+                const val = e.target.value;
+                if (val === 'custom') {
+                    venueInput.focus();
+                    return;
+                }
+                const preset = PRESETS.find(p => String(p.id) === String(val));
+                if (preset) {
+                    applyPreset(preset);
+                }
+            });
+
+            // 2. 日期变化 -> 更新英文星期徽章 (Mon-Sun)
+            dateInput.addEventListener('change', () => {
+                weekdayBadge.textContent = formatWeekdayLabel(dateInput.value);
+            });
+
+            // 3. 24小时制时间输入规范化与自动时长计算（支持跨午夜）
+            [startTimeInput, endTimeInput].forEach(input => {
+                input.addEventListener('blur', () => {
+                    const normalized = normalize24hTime(input.value);
+                    if (normalized) input.value = normalized;
+                    recalcDurationFromTimes();
+                });
+                input.addEventListener('input', recalcDurationFromTimes);
+            });
+
+            // 4. 提交保存 / 更新记录
+            recordForm.addEventListener('submit', handleFormSubmit);
+
+            // 5. 取消编辑
+            cancelEditBtn.addEventListener('click', () => {
+                resetFormToDefault();
+                showToast('已取消编辑');
+            });
+
+            // 6. 统计概览折叠/展开
+            document.getElementById('toggleStatsBtn').addEventListener('click', () => {
+                statsExpanded = !statsExpanded;
+                document.getElementById('statsContent').classList.toggle('hidden', !statsExpanded);
+                document.getElementById('statsChevron').textContent = statsExpanded ? '收起 ▲' : '展开 ▼';
+            });
+
+            // 6.5 月份阅览图折叠/展开与年月切换
+            document.getElementById('toggleCalendarBtn').addEventListener('click', () => {
+                calendarExpanded = !calendarExpanded;
+                document.getElementById('calendarContent').classList.toggle('hidden', !calendarExpanded);
+                document.getElementById('calendarChevron').textContent = calendarExpanded ? '收起 ▲' : '展开 ▼';
+                if (calendarExpanded) {
+                    renderMonthCalendar();
+                }
+            });
+
+            document.getElementById('prevMonthBtn').addEventListener('click', () => {
+                viewMonth -= 1;
+                if (viewMonth < 0) {
+                    viewMonth = 11;
+                    viewYear -= 1;
+                }
+                selectedCalendarDate = null;
+                renderMonthCalendar();
+            });
+
+            document.getElementById('nextMonthBtn').addEventListener('click', () => {
+                viewMonth += 1;
+                if (viewMonth > 11) {
+                    viewMonth = 0;
+                    viewYear += 1;
+                }
+                selectedCalendarDate = null;
+                renderMonthCalendar();
+            });
+
+            document.getElementById('backToCurrentMonthBtn').addEventListener('click', () => {
+                const now = new Date();
+                viewYear = now.getFullYear();
+                viewMonth = now.getMonth();
+                selectedCalendarDate = getTodayStr();
+                renderMonthCalendar();
+            });
+
+            // 7. 日期正/倒序切换
+            const sortOrderBtn = document.getElementById('sortOrderBtn');
+            sortOrderBtn.addEventListener('click', () => {
+                sortDescending = !sortDescending;
+                sortOrderBtn.textContent = sortDescending ? '日期：新 → 旧 ↓' : '日期：旧 → 新 ↑';
+                refreshUI();
+            });
+
+            // 8. 月份筛选、类型筛选、搜索
+            monthFilter.addEventListener('change', renderHistoryList);
+            typeFilter.addEventListener('change', renderHistoryList);
+            searchInput.addEventListener('input', renderHistoryList);
+
+            // 9. 导出 CSV / 备份 JSON / 恢复 JSON
+            document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+            document.getElementById('backupJsonBtn').addEventListener('click', backupJSON);
+            document.getElementById('restoreJsonBtn').addEventListener('click', () => jsonFileInput.click());
+            jsonFileInput.addEventListener('change', restoreJSON);
+
+            // 10. 删除确认弹窗按钮
+            document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+                pendingDeleteId = null;
+                document.getElementById('deleteConfirmModal').classList.add('hidden');
+            });
+            document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+                if (pendingDeleteId !== null) {
+                    records = records.filter(r => r.id !== pendingDeleteId);
+                    if (editingId === pendingDeleteId) resetFormToDefault();
+                    saveStorage();
+                    refreshUI();
+                    showToast('已删除记录');
+                }
+                pendingDeleteId = null;
+                document.getElementById('deleteConfirmModal').classList.add('hidden');
+            });
+        }
+
+        // 将选中的固定场次自动填充进所有表单字段
+        function applyPreset(preset) {
+            venueInput.value = preset.venue;
+            const matchedDate = getNearestWeekdayDate(preset.weekday);
+            dateInput.value = matchedDate;
+            weekdayBadge.textContent = formatWeekdayLabel(matchedDate);
+            startTimeInput.value = preset.startTime;
+            endTimeInput.value = preset.endTime;
+            durationInput.value = preset.duration;
+            updateOvernightIndicator();
+            showToast(`已填充：${WEEKDAYS_EN[preset.weekday]} ${preset.startTime}–${preset.endTime}`);
+        }
+
+        // 重置表单到默认状态
+        function resetFormToDefault() {
+            editingId = null;
+            formTitle.innerHTML = '<span class="text-[#2563eb] text-lg font-bold">+</span> 记录一次打球';
+            submitBtn.textContent = '保存记录';
+            cancelEditBtn.classList.add('hidden');
+
+            presetSelect.value = 'custom';
+            venueInput.value = '';
+            const today = getTodayStr();
+            dateInput.value = today;
+            weekdayBadge.textContent = formatWeekdayLabel(today);
+            startTimeInput.value = '';
+            endTimeInput.value = '';
+            overnightBadge.classList.add('hidden');
+            durationInput.value = '';
+            typeSelect.value = 'Open Play';
+            noteInput.value = '';
+        }
+
+        // 开始编辑历史记录
+        function startEditRecord(id) {
+            const target = records.find(r => r.id === id);
+            if (!target) return;
+
+            editingId = id;
+            formTitle.innerHTML = '<span class="text-[#2563eb] text-lg font-bold">✎</span> 编辑打球记录';
+            submitBtn.textContent = '更新记录';
+            cancelEditBtn.classList.remove('hidden');
+
+            presetSelect.value = 'custom';
+            venueInput.value = target.venue || '';
+            dateInput.value = target.date || getTodayStr();
+            weekdayBadge.textContent = formatWeekdayLabel(dateInput.value);
+            startTimeInput.value = target.startTime || '';
+            endTimeInput.value = target.endTime || '';
+            durationInput.value = target.duration ?? '';
+            typeSelect.value = target.type || 'Open Play';
+            noteInput.value = target.note || '';
+            updateOvernightIndicator();
+
+            document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // 表单提交处理
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const venue = venueInput.value.trim();
+            const date = dateInput.value;
+            const startTime = normalize24hTime(startTimeInput.value) || startTimeInput.value.trim();
+            const endTime = normalize24hTime(endTimeInput.value) || endTimeInput.value.trim();
+            const duration = parseFloat(durationInput.value);
+            const type = typeSelect.value;
+            const note = noteInput.value.trim();
+
+            if (!venue) {
+                showToast('请输入或选择场馆名称');
+                venueInput.focus();
+                return;
+            }
+            if (!date) {
+                showToast('请选择打球日期');
+                dateInput.focus();
+                return;
+            }
+            if (isNaN(duration) || duration <= 0) {
+                showToast('请输入有效的打球时长（小时）');
+                durationInput.focus();
+                return;
+            }
+
+            if (editingId !== null) {
+                const idx = records.findIndex(r => r.id === editingId);
+                if (idx !== -1) {
+                    records[idx] = {
+                        ...records[idx],
+                        venue,
+                        date,
+                        startTime,
+                        endTime,
+                        duration,
+                        type,
+                        note
+                    };
+                }
+                showToast('记录已更新');
+            } else {
+                records.unshift({
+                    id: Date.now() + Math.floor(Math.random() * 1000),
+                    venue,
+                    date,
+                    startTime,
+                    endTime,
+                    duration,
+                    type,
+                    note
+                });
+                showToast('已保存本次打球记录');
+            }
+
+            saveStorage();
+            refreshUI();
+            resetFormToDefault();
+        }
+
+        // 刷新全部统计与列表
+        function refreshUI() {
+            records.sort((a, b) => {
+                const keyA = `${a.date} ${a.startTime || ''}`;
+                const keyB = `${b.date} ${b.startTime || ''}`;
+                return sortDescending ? keyB.localeCompare(keyA) : keyA.localeCompare(keyB);
+            });
+
+            updateSummaryCards();
+            renderDetailedStats();
+            if (calendarExpanded) {
+                renderMonthCalendar();
+            }
+            updateMonthFilterOptions();
+            renderHistoryList();
+        }
+
+        // 渲染「📅 月份阅览图」（Mon-Sun、当月小计、打球日期高亮与单日明细）
+        function renderMonthCalendar() {
+            const monthStr = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+            document.getElementById('calendarMonthTitle').textContent = monthStr;
+
+            // 筛选当月记录并按日期分组
+            const monthRecords = records.filter(r => (r.date || '').startsWith(monthStr));
+            const byDateMap = {};
+            let monthHours = 0;
+
+            monthRecords.forEach(r => {
+                if (!byDateMap[r.date]) byDateMap[r.date] = [];
+                byDateMap[r.date].push(r);
+                monthHours += Number(r.duration) || 0;
+            });
+
+            const activeDaysCount = Object.keys(byDateMap).length;
+            document.getElementById('calMonthSessions').textContent = monthRecords.length;
+            document.getElementById('calMonthHours').textContent = Number(monthHours.toFixed(2));
+            document.getElementById('calMonthActiveDays').textContent = activeDaysCount;
+
+            // 计算当月第一天是星期几，并换算为 Mon=0 ... Sun=6 的偏移量
+            const firstDayJs = new Date(viewYear, viewMonth, 1).getDay(); // 0=Sun ... 6=Sat
+            const leadingBlanks = (firstDayJs + 6) % 7;
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+            const todayStr = getTodayStr();
+
+            const gridEl = document.getElementById('calendarDaysGrid');
+            let html = '';
+
+            // 前置空白格
+            for (let i = 0; i < leadingBlanks; i++) {
+                html += `<div class="h-12 rounded-xl bg-transparent"></div>`;
+            }
+
+            // 当月日期格
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${monthStr}-${String(day).padStart(2, '0')}`;
+                const dayRecs = byDateMap[dateStr] || [];
+                const hasRecords = dayRecs.length > 0;
+                const dayHours = dayRecs.reduce((sum, item) => sum + (Number(item.duration) || 0), 0);
+                const isToday = dateStr === todayStr;
+                const isSelected = dateStr === selectedCalendarDate;
+
+                let cellStyle = 'bg-slate-50 text-slate-700 border border-transparent hover:border-blue-200';
+                if (hasRecords) {
+                    cellStyle = 'bg-blue-50/90 text-[#1e3a5f] border border-blue-200 hover:bg-blue-100/80';
+                }
+                if (isSelected) {
+                    cellStyle = 'bg-[#2563eb] text-white border border-[#2563eb] shadow-sm';
+                } else if (isToday) {
+                    cellStyle += ' ring-2 ring-[#2563eb]/40';
+                }
+
+                const dotColor = isSelected ? 'bg-white' : 'bg-[#2563eb]';
+                const badgeText = hasRecords
+                    ? `<span class="text-[10px] leading-none font-mono font-semibold ${isSelected ? 'text-blue-100' : 'text-[#2563eb]'}">${Number(dayHours.toFixed(1))}h</span>`
+                    : `<span class="h-2.5"></span>`;
+
+                html += `
+                    <button type="button" data-cal-date="${dateStr}" class="h-12 rounded-xl px-1 py-1 flex flex-col items-center justify-between transition ${cellStyle}">
+                        <div class="w-full flex items-center justify-between px-1">
+                            <span class="text-xs font-bold leading-none ${isToday && !isSelected ? 'text-[#2563eb]' : ''}">${day}</span>
+                            ${hasRecords ? `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>` : '<span class="w-1.5 h-1.5"></span>'}
+                        </div>
+                        ${badgeText}
+                    </button>
+                `;
+            }
+
+            gridEl.innerHTML = html;
+
+            // 绑定日期格点击事件
+            gridEl.querySelectorAll('[data-cal-date]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const clickedDate = btn.getAttribute('data-cal-date');
+                    selectedCalendarDate = (selectedCalendarDate === clickedDate) ? null : clickedDate;
+                    renderMonthCalendar();
+                });
+            });
+
+            renderSelectedDayDetail(selectedCalendarDate, byDateMap[selectedCalendarDate] || []);
+        }
+
+        // 渲染选中日期的打球明细面板
+        function renderSelectedDayDetail(dateStr, dayRecs) {
+            const detailEl = document.getElementById('selectedDayDetail');
+            if (!dateStr) {
+                detailEl.classList.add('hidden');
+                detailEl.innerHTML = '';
+                return;
+            }
+
+            detailEl.classList.remove('hidden');
+            const weekday = formatWeekdayLabel(dateStr);
+
+            const itemsHtml = dayRecs.length > 0
+                ? dayRecs.map(r => {
+                    const isOvernight = isOvernightSpan(r.startTime, r.endTime);
+                    const timeStr = (r.startTime && r.endTime)
+                        ? `${r.startTime}–${r.endTime}${isOvernight ? ' (+1d)' : ''}`
+                        : (r.startTime || '未填时间');
+                    return `
+                        <div class="bg-white rounded-xl p-2.5 border border-slate-100 flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.venue)}</div>
+                                <div class="text-[11px] text-slate-500 font-mono mt-0.5">
+                                    ${timeStr} · <span class="text-[#2563eb] font-semibold">${r.duration}h</span> · <span class="font-sans text-slate-600">${escapeHtml(r.type)}</span>
+                                </div>
+                                ${r.note ? `<div class="text-[11px] text-slate-500 mt-1 break-words">${escapeHtml(r.note)}</div>` : ''}
+                            </div>
+                            <button type="button" data-cal-edit="${r.id}" class="text-[11px] font-semibold text-[#2563eb] bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0">
+                                编辑
+                            </button>
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-xs text-slate-400 py-1">这一天还没有打球记录。</p>`;
+
+            detailEl.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-bold text-[#1e3a5f] font-mono">
+                        ${dateStr} <span class="font-sans text-[#2563eb]">(${weekday})</span> · ${dayRecs.length} 场
+                    </span>
+                    <button type="button" id="quickAddForDateBtn" class="text-[11px] font-semibold text-white bg-[#2563eb] hover:bg-blue-700 px-2.5 py-1 rounded-lg transition">
+                        + 记这天
+                    </button>
+                </div>
+                <div class="space-y-2">${itemsHtml}</div>
+            `;
+
+            // 点击「+ 记这天」自动填入该日期并滚动到表单
+            document.getElementById('quickAddForDateBtn').addEventListener('click', () => {
+                resetFormToDefault();
+                dateInput.value = dateStr;
+                weekdayBadge.textContent = formatWeekdayLabel(dateStr);
+                document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                venueInput.focus();
+                showToast(`已选定日期 ${dateStr} (${weekday})`);
+            });
+
+            // 点击明细中的「编辑」跳转编辑该条记录
+            detailEl.querySelectorAll('[data-cal-edit]').forEach(btn => {
+                btn.addEventListener('click', () => startEditRecord(Number(btn.getAttribute('data-cal-edit'))));
+            });
+        }
+
+        // 更新顶部三张核心统计卡片
+        function updateSummaryCards() {
+            const totalCount = records.length;
+            const totalHours = records.reduce((sum, r) => sum + (Number(r.duration) || 0), 0);
+            const uniqueVenues = new Set(records.map(r => r.venue.trim().toLowerCase()).filter(Boolean)).size;
+
+            document.getElementById('statTotalCount').textContent = totalCount;
+            document.getElementById('statTotalHours').textContent = Number(totalHours.toFixed(2));
+            document.getElementById('statUniqueVenues').textContent = uniqueVenues;
+        }
+
+        // 渲染可折叠统计概览（场馆排名 & 每月次数）
+        function renderDetailedStats() {
+            const venueRankingList = document.getElementById('venueRankingList');
+            const monthlyStatsList = document.getElementById('monthlyStatsList');
+
+            if (records.length === 0) {
+                venueRankingList.innerHTML = '<p class="text-xs text-slate-400">暂无统计数据</p>';
+                monthlyStatsList.innerHTML = '<p class="text-xs text-slate-400">暂无统计数据</p>';
+                return;
+            }
+
+            // 1. 各场馆次数与小时统计
+            const venueMap = {};
+            records.forEach(r => {
+                const name = r.venue.trim();
+                if (!venueMap[name]) venueMap[name] = { count: 0, hours: 0 };
+                venueMap[name].count += 1;
+                venueMap[name].hours += Number(r.duration) || 0;
+            });
+
+            const sortedVenues = Object.entries(venueMap).sort((a, b) => b[1].count - a[1].count || b[1].hours - a[1].hours);
+            const maxVenueCount = sortedVenues[0][1].count;
+
+            venueRankingList.innerHTML = sortedVenues.map(([venue, stat], idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                const pct = Math.round((stat.count / maxVenueCount) * 100);
+                return `
+                    <div class="bg-slate-50 rounded-xl p-2.5">
+                        <div class="flex items-center justify-between text-xs mb-1.5 gap-2">
+                            <span class="font-semibold text-slate-800 truncate">${medal} ${escapeHtml(venue)}</span>
+                            <span class="text-[#2563eb] font-bold whitespace-nowrap">${stat.count} 次 · ${Number(stat.hours.toFixed(1))}h</span>
+                        </div>
+                        <div class="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-[#2563eb] h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 2. 每月打球次数统计
+            const monthMap = {};
+            records.forEach(r => {
+                const ym = (r.date || '').slice(0, 7);
+                if (!ym) return;
+                if (!monthMap[ym]) monthMap[ym] = { count: 0, hours: 0 };
+                monthMap[ym].count += 1;
+                monthMap[ym].hours += Number(r.duration) || 0;
+            });
+
+            const sortedMonths = Object.entries(monthMap).sort((a, b) => b[0].localeCompare(a[0]));
+            const maxMonthCount = sortedMonths.length ? Math.max(...sortedMonths.map(m => m[1].count)) : 1;
+
+            monthlyStatsList.innerHTML = sortedMonths.map(([ym, stat]) => {
+                const pct = Math.round((stat.count / maxMonthCount) * 100);
+                return `
+                    <div class="bg-slate-50 rounded-xl p-2.5">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <span class="font-semibold text-slate-700 font-mono">${ym}</span>
+                            <span class="text-slate-600 font-semibold">${stat.count} 次 · ${Number(stat.hours.toFixed(1))}h</span>
+                        </div>
+                        <div class="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 动态更新月份筛选下拉选项
+        function updateMonthFilterOptions() {
+            const currentVal = monthFilter.value;
+            const months = Array.from(new Set(records.map(r => (r.date || '').slice(0, 7)).filter(Boolean)))
+                .sort((a, b) => b.localeCompare(a));
+
+            monthFilter.innerHTML = '<option value="ALL">全部月份</option>' +
+                months.map(m => `<option value="${m}">${m}</option>`).join('');
+
+            if (months.includes(currentVal)) {
+                monthFilter.value = currentVal;
+            }
+        }
+
+        // 渲染历史记录列表
+        function renderHistoryList() {
+            const selectedMonth = monthFilter.value;
+            const selectedType = typeFilter.value;
+            const keyword = searchInput.value.trim().toLowerCase();
+
+            const filtered = records.filter(r => {
+                if (selectedMonth !== 'ALL' && !(r.date || '').startsWith(selectedMonth)) return false;
+                if (selectedType !== 'ALL' && r.type !== selectedType) return false;
+                if (keyword) {
+                    const haystack = `${r.venue || ''} ${r.note || ''}`.toLowerCase();
+                    if (!haystack.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById('filteredCountBadge').textContent = `共 ${filtered.length} 条`;
+
+            if (filtered.length === 0) {
+                historyList.innerHTML = `
+                    <div class="soft-card p-7 text-center text-slate-400 text-xs">
+                        暂无匹配的打球记录，请在上方表单添加或调整筛选条件
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = filtered.map(r => {
+                const weekday = formatWeekdayLabel(r.date);
+                const isOvernight = isOvernightSpan(r.startTime, r.endTime);
+                const timeRange = (r.startTime && r.endTime)
+                    ? `${r.startTime}–${r.endTime}${isOvernight ? ' (+1d)' : ''} · ${r.duration}h`
+                    : (r.startTime ? `${r.startTime} · ${r.duration}h` : `${r.duration}h`);
+                const badgeClass = getTypeBadgeClass(r.type);
+
+                return `
+                    <article class="soft-card p-4 transition">
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="text-[15px] font-bold text-slate-800 leading-snug">${escapeHtml(r.venue)}</h3>
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap ${badgeClass}">
+                                ${escapeHtml(r.type)}
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 mt-2">
+                            <span class="font-medium text-slate-700 font-mono">
+                                ${r.date} <span class="text-[#2563eb] font-sans font-semibold">(${weekday})</span>
+                            </span>
+                            <span>·</span>
+                            <span class="bg-blue-50 text-[#2563eb] font-mono font-semibold px-2 py-0.5 rounded-md">${timeRange}</span>
+                        </div>
+
+                        ${r.note ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-lg px-2.5 py-1.5 mt-2.5 break-words">${escapeHtml(r.note)}</p>` : ''}
+
+                        <div class="flex justify-end gap-3 mt-3 pt-2 border-t border-slate-100 text-xs">
+                            <button type="button" data-edit="${r.id}" class="text-slate-500 hover:text-[#2563eb] font-medium py-0.5 px-1.5">编辑</button>
+                            <button type="button" data-del="${r.id}" class="text-slate-400 hover:text-red-500 font-medium py-0.5 px-1.5">删除</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            // 绑定编辑与删除操作
+            historyList.querySelectorAll('[data-edit]').forEach(btn => {
+                btn.addEventListener('click', () => startEditRecord(Number(btn.dataset.edit)));
+            });
+            historyList.querySelectorAll('[data-del]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    pendingDeleteId = Number(btn.dataset.del);
+                    const target = records.find(r => r.id === pendingDeleteId);
+                    document.getElementById('deleteModalText').textContent = target
+                        ? `确定删除 ${target.date} (${formatWeekdayLabel(target.date)}) 在「${target.venue}」的记录吗？`
+                        : '删除后将无法恢复。';
+                    document.getElementById('deleteConfirmModal').classList.remove('hidden');
+                });
+            });
+        }
+
+        // 导出 CSV（含 UTF-8 BOM 防 Excel 乱码）
+        function exportCSV() {
+            if (records.length === 0) {
+                showToast('暂无记录可导出');
+                return;
+            }
+            const headers = ['日期', '星期', '场馆名称', '开始时间(24h)', '结束时间(24h)', '打球时长(小时)', '打球类型', '备注'];
+            const rows = records.map(r => [
+                r.date,
+                formatWeekdayLabel(r.date),
+                `"${(r.venue || '').replace(/"/g, '""')}"`,
+                r.startTime || '',
+                r.endTime || '',
+                r.duration,
+                r.type,
+                `"${(r.note || '').replace(/"/g, '""')}"`
+            ]);
+            const csv = '\uFEFF' + [headers.join(','), ...rows.map(row => row.join(','))].join('\n');
+            triggerDownload(csv, `Pickleball_Records_${getTodayStr()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('已导出 CSV 文件');
+        }
+
+        // JSON 备份
+        function backupJSON() {
+            if (records.length === 0) {
+                showToast('暂无记录可备份');
+                return;
+            }
+            const json = JSON.stringify(records, null, 2);
+            triggerDownload(json, `Pickleball_Backup_${getTodayStr()}.json`, 'application/json');
+            showToast('已下载 JSON 备份');
+        }
+
+        // JSON 恢复
+        function restoreJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                try {
+                    const data = JSON.parse(evt.target.result);
+                    if (!Array.isArray(data)) {
+                        showToast('备份文件格式错误');
+                        return;
+                    }
+                    const restored = data
+                        .filter(item => item && item.venue && item.date)
+                        .map((item, idx) => ({
+                            id: item.id || (Date.now() + idx),
+                            date: String(item.date),
+                            startTime: item.startTime || item.start || '',
+                            endTime: item.endTime || item.end || '',
+                            venue: String(item.venue),
+                            duration: Number(item.duration) || 1,
+                            type: item.type || 'Open Play',
+                            note: item.note ? String(item.note) : ''
+                        }));
+
+                    records = restored;
+                    saveStorage();
+                    refreshUI();
+                    resetFormToDefault();
+                    showToast(`已成功恢复 ${restored.length} 条记录`);
+                } catch (err) {
+                    showToast('无法解析 JSON 文件');
+                }
+                jsonFileInput.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        /* ================= 时间与日期工具函数 ================= */
+
+        // 规范化 24 小时制输入（支持输入 1930 自动转为 19:30）
+        function normalize24hTime(raw) {
+            if (!raw) return '';
+            const cleaned = raw.trim().replace('：', ':');
+            if (/^\d{4}$/.test(cleaned)) {
+                const hh = Number(cleaned.slice(0, 2));
+                const mm = Number(cleaned.slice(2, 4));
+                if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+                    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+                }
+            }
+            const match = cleaned.match(/^(\d{1,2}):(\d{2})$/);
+            if (match) {
+                const hh = Number(match[1]);
+                const mm = Number(match[2]);
+                if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+                    return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+                }
+            }
+            return '';
+        }
+
+        function isValid24hTime(str) {
+            return /^([01]\d|2[0-3]):[0-5]\d$/.test(str || '');
+        }
+
+        // 判断是否跨午夜（结束时间早于开始时间）
+        function isOvernightSpan(start, end) {
+            if (!isValid24hTime(start) || !isValid24hTime(end)) return false;
+            const [sh, sm] = start.split(':').map(Number);
+            const [eh, em] = end.split(':').map(Number);
+            return (eh * 60 + em) < (sh * 60 + sm);
+        }
+
+        function updateOvernightIndicator() {
+            const s = normalize24hTime(startTimeInput.value);
+            const e = normalize24hTime(endTimeInput.value);
+            overnightBadge.classList.toggle('hidden', !isOvernightSpan(s, e));
+        }
+
+        // 修改起止时间时自动重算打球时长（支持跨午夜）
+        function recalcDurationFromTimes() {
+            const s = normalize24hTime(startTimeInput.value);
+            const e = normalize24hTime(endTimeInput.value);
+            updateOvernightIndicator();
+            if (!s || !e) return;
+
+            const [sh, sm] = s.split(':').map(Number);
+            const [eh, em] = e.split(':').map(Number);
+            let startMins = sh * 60 + sm;
+            let endMins = eh * 60 + em;
+            if (endMins <= startMins) endMins += 24 * 60;
+
+            const hours = Math.round(((endMins - startMins) / 60) * 100) / 100;
+            if (hours > 0 && hours <= 24) {
+                durationInput.value = hours;
+            }
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // 获取当天或最近一次（过去7天内）匹配目标英文星期的本地日期 YYYY-MM-DD
+        function getNearestWeekdayDate(targetWeekday) {
+            const now = new Date();
+            const diff = (now.getDay() - targetWeekday + 7) % 7;
+            const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diff);
+            return `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, '0')}-${String(target.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatWeekdayLabel(dateStr) {
+            if (!dateStr) return 'Sun';
+            const [y, m, d] = dateStr.split('-').map(Number);
+            if (!y || !m || !d) return 'Sun';
+            const dt = new Date(y, m - 1, d);
+            return WEEKDAYS_EN[dt.getDay()] || 'Sun';
+        }
+
+        function getTypeBadgeClass(type) {
+            switch (type) {
+                case 'Open Play': return 'bg-blue-50 text-blue-600';
+                case '预约': return 'bg-emerald-50 text-emerald-600';
+                case '训练': return 'bg-amber-50 text-amber-600';
+                case '比赛': return 'bg-purple-50 text-purple-600';
+                default: return 'bg-slate-100 text-slate-600';
+            }
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+    </script>
+</body>
+</html>
