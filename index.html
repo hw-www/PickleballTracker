@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -13,16 +13,14 @@
       --card: #ffffff;
       --text: #162032;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #dce4ee;
       --primary: #2563eb;
-      --primary-light: #eff6ff;
       --primary-hover: #1d4ed8;
-      --accent: #0ea5e9;
-      --success: #10b981;
+      --primary-light: #eff6ff;
       --danger: #ef4444;
       --danger-light: #fef2f2;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
-      --radius: 16px;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      --radius: 18px;
     }
 
     * {
@@ -32,43 +30,42 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 16px 14px 48px;
+      padding: 18px 14px 52px;
     }
 
     .container {
-      max-width: 640px;
+      max-width: 620px;
       margin: 0 auto;
     }
 
-    /* Header */
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding: 2px 4px;
+    /* Top Centered Brand Header (图1风格) */
+    .top-brand {
+      text-align: center;
+      margin-bottom: 16px;
     }
 
-    .header h1 {
-      font-size: 22px;
-      font-weight: 700;
+    .top-brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
       margin: 0;
-      letter-spacing: -0.3px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
     }
 
-    .header-sub {
-      font-size: 12px;
+    .top-brand-sub {
+      font-size: 13px;
       color: var(--muted);
+      margin-top: 4px;
     }
 
-    /* Stats Cards */
+    /* Stats Cards (图1风格) */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -79,30 +76,30 @@
     .stat-card {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 14px 12px;
+      padding: 16px 10px;
       box-shadow: var(--shadow);
       text-align: center;
     }
 
     .stat-value {
-      font-size: 22px;
-      font-weight: 700;
+      font-size: 26px;
+      font-weight: 800;
       color: var(--primary);
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .stat-label {
       font-size: 12px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 6px;
       font-weight: 500;
     }
 
-    /* Cards */
+    /* Main Cards */
     .card {
       background: var(--card);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 18px 16px;
       box-shadow: var(--shadow);
       margin-bottom: 14px;
     }
@@ -116,9 +113,15 @@
     }
 
     .card-title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 700;
       margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
@@ -134,7 +137,7 @@
     .form-group {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .form-group.full {
@@ -142,9 +145,9 @@
     }
 
     label {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      color: var(--muted);
+      color: #334155;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -153,10 +156,10 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       background: var(--primary-light);
       color: var(--primary);
     }
@@ -168,35 +171,29 @@
 
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border: 1px solid var(--border);
-      border-radius: 11px;
+      border-radius: 12px;
       font-size: 14px;
       font-family: inherit;
       color: var(--text);
-      background: #f8fafc;
-      transition: border-color 0.15s, background 0.15s;
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #94a3b8;
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
-      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
     textarea {
       resize: vertical;
-      min-height: 62px;
-    }
-
-    .venue-row {
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-    }
-
-    .venue-row select {
-      flex: 1;
+      min-height: 70px;
     }
 
     /* Buttons */
@@ -206,13 +203,13 @@
       justify-content: center;
       gap: 6px;
       padding: 10px 14px;
-      border-radius: 11px;
+      border-radius: 12px;
       border: none;
       font-size: 14px;
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.05s, background 0.15s;
+      transition: background 0.15s, transform 0.05s;
     }
 
     .btn:active {
@@ -228,6 +225,15 @@
       background: var(--primary-hover);
     }
 
+    .btn-submit-full {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      margin-top: 14px;
+    }
+
     .btn-secondary {
       background: var(--primary-light);
       color: var(--primary);
@@ -235,7 +241,7 @@
 
     .btn-ghost {
       background: #f1f5f9;
-      color: var(--text);
+      color: #334155;
     }
 
     .btn-danger {
@@ -249,31 +255,21 @@
       border-radius: 9px;
     }
 
-    .form-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .form-actions .btn-primary {
-      flex: 1;
-    }
-
-    /* Tabs */
+    /* Tabs (图2下半部分) */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       background: #e2e8f0;
-      padding: 3px;
-      border-radius: 12px;
+      padding: 4px;
+      border-radius: 14px;
       margin-bottom: 14px;
     }
 
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 8px 6px;
-      border-radius: 9px;
+      padding: 9px 6px;
+      border-radius: 11px;
       font-size: 13px;
       font-weight: 600;
       color: var(--muted);
@@ -284,7 +280,7 @@
     .tab-btn.active {
       background: #ffffff;
       color: var(--text);
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
     }
 
     .view-panel {
@@ -295,7 +291,7 @@
       display: block;
     }
 
-    /* Filter & History */
+    /* History */
     .filter-bar {
       display: flex;
       gap: 8px;
@@ -310,7 +306,7 @@
 
     .filter-bar select {
       width: auto;
-      min-width: 118px;
+      min-width: 120px;
     }
 
     .session-list {
@@ -320,10 +316,10 @@
     }
 
     .session-item {
-      border: 1px solid var(--border);
-      border-radius: 13px;
+      border: 1px solid #e6edf5;
+      border-radius: 14px;
       padding: 12px;
-      background: #fcfdff;
+      background: #fafcff;
     }
 
     .session-top {
@@ -349,27 +345,22 @@
       align-items: center;
     }
 
-    .tag {
-      background: #f1f5f9;
-      color: #334155;
-      padding: 2px 7px;
+    .tag.type {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 8px;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 600;
     }
 
-    .tag.type {
-      background: var(--primary-light);
-      color: var(--primary);
-    }
-
     .session-notes {
-      margin-top: 6px;
+      margin-top: 7px;
       font-size: 13px;
       color: #475569;
-      background: #f8fafc;
-      padding: 6px 9px;
-      border-radius: 8px;
+      background: #f1f5f9;
+      padding: 7px 10px;
+      border-radius: 9px;
     }
 
     .session-actions {
@@ -418,7 +409,6 @@
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      position: relative;
       background: #f8fafc;
     }
 
@@ -454,10 +444,10 @@
     .cal-detail {
       margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid #e2e8f0;
     }
 
-    /* Breakdown Lists */
+    /* Stats & Backup */
     .rank-list {
       display: flex;
       flex-direction: column;
@@ -468,9 +458,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px 12px;
+      padding: 10px 12px;
       background: #f8fafc;
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 13px;
     }
 
@@ -486,7 +476,6 @@
       white-space: nowrap;
     }
 
-    /* Data tools */
     .data-tools {
       display: flex;
       flex-wrap: wrap;
@@ -498,7 +487,7 @@
       min-width: 110px;
     }
 
-    /* Modal */
+    /* Modal for Edit Presets */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -532,7 +521,7 @@
     }
 
     .preset-item {
-      border: 1px solid var(--border);
+      border: 1px solid #e2e8f0;
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 8px;
@@ -571,7 +560,7 @@
 
     .empty-state {
       text-align: center;
-      padding: 24px 12px;
+      padding: 22px 12px;
       color: var(--muted);
       font-size: 13px;
     }
@@ -579,69 +568,81 @@
 </head>
 <body>
   <div class="container">
-    <!-- Header -->
-    <div class="header">
-      <div>
-        <h1>🏓 Pickleball Tracker</h1>
-        <div class="header-sub">24h · Mon–Sun · Local Storage</div>
-      </div>
-      <button type="button" class="btn btn-secondary btn-sm" id="openPresetModalBtn">⚙️ Edit Presets</button>
+    <!-- 图1 风格居中标题与副标题 -->
+    <div class="top-brand">
+      <h1 class="top-brand-title">🏓 Pickleball Tracker</h1>
+      <div class="top-brand-sub">记录每一次挥拍 · 追踪场馆与打球习惯</div>
     </div>
 
-    <!-- Top Summary Stats -->
+    <!-- 图1 风格三栏统计卡片 -->
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-value" id="statSessions">0</div>
-        <div class="stat-label">Sessions</div>
+        <div class="stat-label">累计打球次数</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value" id="statHours">0.0</div>
-        <div class="stat-label">Total Hours</div>
+        <div class="stat-value" id="statHours">0</div>
+        <div class="stat-label">累计小时数</div>
       </div>
       <div class="stat-card">
         <div class="stat-value" id="statVenues">0</div>
-        <div class="stat-label">Venues</div>
+        <div class="stat-label">去过的场馆</div>
       </div>
     </div>
 
-    <!-- Entry Form Card -->
+    <!-- 图1 风格录入卡片 + 新增 Clear 按钮 -->
     <div class="card">
       <div class="card-header">
-        <h2 class="card-title" id="formTitle">Log Session</h2>
-        <button type="button" class="btn btn-ghost btn-sm" id="resetFormBtn">Clear</button>
+        <h2 class="card-title" id="formTitle">+ 记录一次打球</h2>
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="openPresetModalBtn">管理固定场次</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearFormBtn">Clear</button>
+        </div>
       </div>
 
       <form id="sessionForm">
         <input type="hidden" id="editingId" value="" />
         <div class="form-grid">
-          <!-- Fixed Session Preset + Venue -->
           <div class="form-group full">
-            <label for="presetSelect">
-              <span>Quick Session / Venue Preset</span>
-              <span class="badge">Mon–Sun</span>
-            </label>
-            <div class="venue-row">
-              <select id="presetSelect">
-                <option value="">-- Custom / Select Fixed Session --</option>
-              </select>
-            </div>
+            <label for="presetSelect">固定场次 (Mon–Sun) / 自定义</label>
+            <select id="presetSelect">
+              <option value="">Custom Venue... (自定义场馆与时间)</option>
+            </select>
           </div>
 
           <div class="form-group full">
-            <label for="venueInput">Community Centre / Venue *</label>
-            <input type="text" id="venueInput" placeholder="e.g. One Yonge Community Recreation Centre" required />
+            <label for="venueInput">地点 / Community Centre</label>
+            <input type="text" id="venueInput" placeholder="例如：One Yonge Community Recreation Centre" required />
           </div>
 
-          <div class="form-group">
+          <div class="form-group full">
             <label for="dateInput">
-              <span>Date *</span>
-              <span class="badge" id="weekdayBadge">---</span>
+              <span>日期</span>
+              <span class="badge" id="weekdayBadge">Sun</span>
             </label>
             <input type="date" id="dateInput" required />
           </div>
 
           <div class="form-group">
-            <label for="typeSelect">Session Type</label>
+            <label for="startTimeInput">开始时间 (24h)</label>
+            <input type="time" id="startTimeInput" placeholder="例如 19:30" required />
+          </div>
+
+          <div class="form-group">
+            <label for="endTimeInput">
+              <span>结束时间 (24h)</span>
+              <span class="badge overnight" id="overnightBadge" style="display:none;">+1d</span>
+            </label>
+            <input type="time" id="endTimeInput" placeholder="例如 21:30" required />
+          </div>
+
+          <div class="form-group">
+            <label for="durationInput">打球时长 (小时)</label>
+            <input type="number" id="durationInput" step="0.25" min="0.25" max="24" placeholder="例如 2" required />
+          </div>
+
+          <div class="form-group">
+            <label for="typeSelect">打球类型</label>
             <select id="typeSelect">
               <option value="Open Play">Open Play</option>
               <option value="Booking">Booking</option>
@@ -650,47 +651,22 @@
             </select>
           </div>
 
-          <div class="form-group">
-            <label for="startTimeInput">Start Time (24h) *</label>
-            <input type="time" id="startTimeInput" value="19:30" required />
-          </div>
-
-          <div class="form-group">
-            <label for="endTimeInput">
-              <span>End Time (24h) *</span>
-              <span class="badge overnight" id="overnightBadge" style="display:none;">+1d</span>
-            </label>
-            <input type="time" id="endTimeInput" value="21:30" required />
-          </div>
-
-          <div class="form-group">
-            <label for="durationInput">Duration (Hours) *</label>
-            <input type="number" id="durationInput" step="0.25" min="0.25" max="24" value="2" required />
-          </div>
-
-          <div class="form-group">
-            <label>&nbsp;</label>
-            <button type="button" class="btn btn-ghost" id="recalcDurationBtn" style="height:40px;">Auto Calc Hours</button>
-          </div>
-
           <div class="form-group full">
-            <label for="notesInput">Notes</label>
-            <textarea id="notesInput" placeholder="Court number, partners, paddle, games won..."></textarea>
+            <label for="notesInput">备注 (可选)</label>
+            <textarea id="notesInput" placeholder="例如：和朋友打球、练习发球等"></textarea>
           </div>
         </div>
 
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="submitBtn">Save Session</button>
-          <button type="button" class="btn btn-ghost" id="cancelEditBtn" style="display:none;">Cancel</button>
-        </div>
+        <button type="submit" class="btn btn-primary btn-submit-full" id="submitBtn">保存记录</button>
+        <button type="button" class="btn btn-ghost" id="cancelEditBtn" style="display:none;width:100%;margin-top:8px;">取消编辑</button>
       </form>
     </div>
 
-    <!-- Navigation Tabs -->
+    <!-- 第二版下半部分：History / Calendar / Stats & Backup -->
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="historyTab">History</button>
       <button type="button" class="tab-btn" data-tab="calendarTab">Calendar</button>
-      <button type="button" class="tab-btn" data-tab="statsTab">Stats & Backup</button>
+      <button type="button" class="tab-btn" data-tab="statsTab">Stats &amp; Backup</button>
     </div>
 
     <!-- Tab 1: History -->
@@ -721,7 +697,7 @@
           <button type="button" class="btn btn-ghost btn-sm" id="nextMonthBtn">▶</button>
         </div>
 
-        <div class="cal-grid" id="calWeekdayRow">
+        <div class="cal-grid">
           <div class="cal-weekday">Mon</div>
           <div class="cal-weekday">Tue</div>
           <div class="cal-weekday">Wed</div>
@@ -754,7 +730,7 @@
 
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">Export & Backup</h2>
+          <h2 class="card-title">Export &amp; Backup</h2>
         </div>
         <div class="data-tools">
           <button type="button" class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
@@ -766,24 +742,24 @@
     </div>
   </div>
 
-  <!-- Preset Manager Modal -->
+  <!-- Fixed Presets Manager Modal -->
   <div class="modal-backdrop" id="presetModal">
     <div class="modal-card">
       <div class="card-header">
-        <h2 class="card-title">Manage Fixed Sessions</h2>
-        <button type="button" class="btn btn-ghost btn-sm" id="closePresetModalBtn">Done</button>
+        <h2 class="card-title">管理固定场次 (Mon–Sun)</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closePresetModalBtn">完成</button>
       </div>
 
-      <div class="preset-editor-box" id="presetFormBox">
-        <div style="font-size:13px;font-weight:700;margin-bottom:8px;" id="presetFormHeading">Add New Fixed Session</div>
+      <div class="preset-editor-box">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;" id="presetFormHeading">新增固定场次</div>
         <input type="hidden" id="editPresetIndex" value="-1" />
         <div class="form-grid">
           <div class="form-group full">
-            <label for="presetVenueInput">Venue Name *</label>
-            <input type="text" id="presetVenueInput" placeholder="e.g. One Yonge Community Recreation Centre" />
+            <label for="presetVenueInput">场馆名称 *</label>
+            <input type="text" id="presetVenueInput" placeholder="例如：One Yonge Community Recreation Centre" />
           </div>
           <div class="form-group">
-            <label for="presetDaySelect">Weekday (Mon–Sun) *</label>
+            <label for="presetDaySelect">星期 (Mon–Sun) *</label>
             <select id="presetDaySelect">
               <option value="1">Mon</option>
               <option value="2">Tue</option>
@@ -795,7 +771,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="presetTypeSelect">Default Type</label>
+            <label for="presetTypeSelect">默认类型</label>
             <select id="presetTypeSelect">
               <option value="Open Play">Open Play</option>
               <option value="Booking">Booking</option>
@@ -804,32 +780,32 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="presetStartInput">Start (24h) *</label>
+            <label for="presetStartInput">开始时间 (24h) *</label>
             <input type="time" id="presetStartInput" value="19:30" />
           </div>
           <div class="form-group">
-            <label for="presetEndInput">End (24h) *</label>
+            <label for="presetEndInput">结束时间 (24h) *</label>
             <input type="time" id="presetEndInput" value="21:30" />
           </div>
           <div class="form-group">
-            <label for="presetDurationInput">Hours *</label>
+            <label for="presetDurationInput">时长 (小时) *</label>
             <input type="number" id="presetDurationInput" step="0.25" min="0.25" max="24" value="2" />
           </div>
           <div class="form-group">
             <label>&nbsp;</label>
-            <button type="button" class="btn btn-primary" id="savePresetBtn" style="height:40px;">Save Preset</button>
+            <button type="button" class="btn btn-primary" id="savePresetBtn">保存固定场次</button>
           </div>
         </div>
         <div id="cancelPresetEditRow" style="display:none;margin-top:8px;text-align:right;">
-          <button type="button" class="btn btn-ghost btn-sm" id="cancelPresetEditBtn">Cancel Edit</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelPresetEditBtn">取消修改</button>
         </div>
       </div>
 
       <div id="presetListContainer"></div>
 
       <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
-        <button type="button" class="btn btn-danger btn-sm" id="resetDefaultPresetsBtn">Reset Defaults</button>
-        <span style="font-size:11px;color:var(--muted);">Ordered Mon–Sun automatically</span>
+        <button type="button" class="btn btn-danger btn-sm" id="resetDefaultPresetsBtn">恢复默认 5 条</button>
+        <span style="font-size:11px;color:var(--muted);">自动按 Mon–Sun 排序</span>
       </div>
     </div>
   </div>
@@ -847,7 +823,7 @@
       {
         id: 'preset-1',
         venue: 'One Yonge Community Recreation Centre',
-        dayOfWeek: 2, // Tue
+        dayOfWeek: 2,
         startTime: '19:30',
         endTime: '21:30',
         duration: 2,
@@ -856,7 +832,7 @@
       {
         id: 'preset-2',
         venue: 'Pickleplex Pod - York Mills',
-        dayOfWeek: 5, // Fri
+        dayOfWeek: 5,
         startTime: '22:30',
         endTime: '02:00',
         duration: 3.5,
@@ -865,7 +841,7 @@
       {
         id: 'preset-3',
         venue: 'St. Lawrence Community Recreation Centre',
-        dayOfWeek: 6, // Sat
+        dayOfWeek: 6,
         startTime: '12:00',
         endTime: '14:00',
         duration: 2,
@@ -874,7 +850,7 @@
       {
         id: 'preset-4',
         venue: 'One Yonge Community Recreation Centre',
-        dayOfWeek: 0, // Sun
+        dayOfWeek: 0,
         startTime: '13:30',
         endTime: '15:30',
         duration: 2,
@@ -883,7 +859,7 @@
       {
         id: 'preset-5',
         venue: 'East Bayfront Community Recreation Centre',
-        dayOfWeek: 0, // Sun
+        dayOfWeek: 0,
         startTime: '17:45',
         endTime: '19:45',
         duration: 2,
@@ -895,10 +871,9 @@
     let presets = [];
     let sortNewestFirst = true;
     let calYear = new Date().getFullYear();
-    let calMonth = new Date().getMonth(); // 0-11
+    let calMonth = new Date().getMonth();
     let selectedCalDate = formatDateISO(new Date());
 
-    // Helpers
     function formatDateISO(dateObj) {
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -914,7 +889,7 @@
 
     function getWeekdayLabel(isoStr) {
       const dt = parseLocalDate(isoStr);
-      if (!dt || isNaN(dt)) return '---';
+      if (!dt || isNaN(dt)) return 'Sun';
       return WEEKDAY_NAMES[dt.getDay()];
     }
 
@@ -922,6 +897,7 @@
       if (!startStr || !endStr) return { hours: 0, overnight: false };
       const [sh, sm] = startStr.split(':').map(Number);
       const [eh, em] = endStr.split(':').map(Number);
+      if ([sh, sm, eh, em].some(Number.isNaN)) return { hours: 0, overnight: false };
       let startMins = sh * 60 + sm;
       let endMins = eh * 60 + em;
       let overnight = false;
@@ -936,8 +912,6 @@
     function getNearestDateForWeekday(targetDay) {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const currentDay = today.getDay();
-      // Find closest occurrence (past up to 3 days or upcoming up to 3 days, preferring today/upcoming on tie)
       let bestDate = new Date(today);
       let bestDiff = 999;
       for (let offset = -3; offset <= 3; offset++) {
@@ -963,7 +937,6 @@
       });
     }
 
-    // Storage
     function loadData() {
       try {
         const rawSessions = localStorage.getItem(STORAGE_KEYS.SESSIONS);
@@ -994,11 +967,10 @@
       localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(presets));
     }
 
-    // Preset Dropdown & Modal
     function renderPresetDropdown() {
       const select = document.getElementById('presetSelect');
       const currentVal = select.value;
-      select.innerHTML = '<option value="">-- Custom / Select Fixed Session --</option>';
+      select.innerHTML = '<option value="">Custom Venue... (自定义场馆与时间)</option>';
 
       presets.forEach((p, idx) => {
         const dayName = WEEKDAY_NAMES[p.dayOfWeek];
@@ -1017,7 +989,7 @@
     function renderPresetModalList() {
       const container = document.getElementById('presetListContainer');
       if (!presets.length) {
-        container.innerHTML = '<div class="empty-state">No fixed presets yet. Add one above!</div>';
+        container.innerHTML = '<div class="empty-state">暂无固定场次，可在上方新增。</div>';
         return;
       }
 
@@ -1033,8 +1005,8 @@
               </div>
             </div>
             <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-secondary btn-sm" onclick="startEditPreset(${idx})">Edit</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deletePreset(${idx})">Del</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="startEditPreset(${idx})">编辑</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deletePreset(${idx})">删除</button>
             </div>
           </div>
         `;
@@ -1045,7 +1017,7 @@
       const p = presets[idx];
       if (!p) return;
       document.getElementById('editPresetIndex').value = String(idx);
-      document.getElementById('presetFormHeading').textContent = 'Edit Fixed Session';
+      document.getElementById('presetFormHeading').textContent = '编辑固定场次';
       document.getElementById('presetVenueInput').value = p.venue;
       document.getElementById('presetDaySelect').value = String(p.dayOfWeek);
       document.getElementById('presetTypeSelect').value = p.type || 'Open Play';
@@ -1056,7 +1028,7 @@
     };
 
     window.deletePreset = function(idx) {
-      if (!confirm('Delete this fixed session preset?')) return;
+      if (!confirm('确定删除这条固定场次吗？')) return;
       presets.splice(idx, 1);
       savePresets();
       renderPresetDropdown();
@@ -1066,7 +1038,7 @@
 
     function resetPresetEditorForm() {
       document.getElementById('editPresetIndex').value = '-1';
-      document.getElementById('presetFormHeading').textContent = 'Add New Fixed Session';
+      document.getElementById('presetFormHeading').textContent = '新增固定场次';
       document.getElementById('presetVenueInput').value = '';
       document.getElementById('presetDaySelect').value = '1';
       document.getElementById('presetTypeSelect').value = 'Open Play';
@@ -1076,7 +1048,6 @@
       document.getElementById('cancelPresetEditRow').style.display = 'none';
     }
 
-    // Main Form Logic
     function updateDateAndTimeBadges() {
       const dateVal = document.getElementById('dateInput').value;
       document.getElementById('weekdayBadge').textContent = getWeekdayLabel(dateVal);
@@ -1087,33 +1058,23 @@
       document.getElementById('overnightBadge').style.display = overnight ? 'inline-flex' : 'none';
     }
 
-    function autoCalculateDuration() {
-      const startVal = document.getElementById('startTimeInput').value;
-      const endVal = document.getElementById('endTimeInput').value;
-      const { hours, overnight } = computeDurationHours(startVal, endVal);
-      if (hours > 0) {
-        document.getElementById('durationInput').value = hours;
-      }
-      document.getElementById('overnightBadge').style.display = overnight ? 'inline-flex' : 'none';
-    }
-
-    function resetMainForm() {
+    // Clear 按钮：清空表单输入项，同时重置编辑状态
+    function clearFormInputs() {
       document.getElementById('editingId').value = '';
-      document.getElementById('formTitle').textContent = 'Log Session';
-      document.getElementById('submitBtn').textContent = 'Save Session';
+      document.getElementById('formTitle').textContent = '+ 记录一次打球';
+      document.getElementById('submitBtn').textContent = '保存记录';
       document.getElementById('cancelEditBtn').style.display = 'none';
       document.getElementById('presetSelect').value = '';
       document.getElementById('venueInput').value = '';
       document.getElementById('dateInput').value = formatDateISO(new Date());
+      document.getElementById('startTimeInput').value = '';
+      document.getElementById('endTimeInput').value = '';
+      document.getElementById('durationInput').value = '';
       document.getElementById('typeSelect').value = 'Open Play';
-      document.getElementById('startTimeInput').value = '19:30';
-      document.getElementById('endTimeInput').value = '21:30';
-      document.getElementById('durationInput').value = '2';
       document.getElementById('notesInput').value = '';
       updateDateAndTimeBadges();
     }
 
-    // Rendering Views
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -1122,35 +1083,38 @@
         .replace(/"/g, '&quot;');
     }
 
+    function formatHourNumber(val) {
+      const num = parseFloat(val) || 0;
+      return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '');
+    }
+
     function renderStats() {
       const totalSessions = sessions.length;
       const totalHours = sessions.reduce((acc, s) => acc + (parseFloat(s.duration) || 0), 0);
-      const uniqueVenues = new Set(sessions.map(s => s.venue.trim()).filter(Boolean)).size;
+      const uniqueVenues = new Set(sessions.map(s => (s.venue || '').trim()).filter(Boolean)).size;
 
       document.getElementById('statSessions').textContent = totalSessions;
-      document.getElementById('statHours').textContent = totalHours.toFixed(1);
+      document.getElementById('statHours').textContent = formatHourNumber(totalHours);
       document.getElementById('statVenues').textContent = uniqueVenues;
 
-      // Venue Ranking
       const venueCounts = {};
       sessions.forEach(s => {
-        const v = s.venue.trim();
+        const v = (s.venue || '').trim();
+        if (!v) return;
         if (!venueCounts[v]) venueCounts[v] = { count: 0, hours: 0 };
         venueCounts[v].count += 1;
         venueCounts[v].hours += parseFloat(s.duration) || 0;
       });
       const venueEntries = Object.entries(venueCounts).sort((a, b) => b[1].count - a[1].count || b[1].hours - a[1].hours);
-      const venueListEl = document.getElementById('venueRankList');
-      venueListEl.innerHTML = venueEntries.length
+      document.getElementById('venueRankList').innerHTML = venueEntries.length
         ? venueEntries.map(([name, info], i) => `
             <div class="rank-row">
               <div class="rank-name">${i + 1}. ${escapeHtml(name)}</div>
-              <div class="rank-val">${info.count}x · ${info.hours.toFixed(1)}h</div>
+              <div class="rank-val">${info.count}x · ${formatHourNumber(info.hours)}h</div>
             </div>
           `).join('')
         : '<div class="empty-state">No sessions logged yet.</div>';
 
-      // Monthly Breakdown
       const monthCounts = {};
       sessions.forEach(s => {
         const ym = (s.date || '').slice(0, 7);
@@ -1160,17 +1124,15 @@
         monthCounts[ym].hours += parseFloat(s.duration) || 0;
       });
       const monthEntries = Object.entries(monthCounts).sort((a, b) => b[0].localeCompare(a[0]));
-      const monthListEl = document.getElementById('monthlyRankList');
-      monthListEl.innerHTML = monthEntries.length
+      document.getElementById('monthlyRankList').innerHTML = monthEntries.length
         ? monthEntries.map(([ym, info]) => `
             <div class="rank-row">
               <div class="rank-name">${ym}</div>
-              <div class="rank-val">${info.count} sessions · ${info.hours.toFixed(1)}h</div>
+              <div class="rank-val">${info.count} sessions · ${formatHourNumber(info.hours)}h</div>
             </div>
           `).join('')
         : '<div class="empty-state">No monthly data yet.</div>';
 
-      // Populate Month Filter
       const filterSelect = document.getElementById('monthFilter');
       const prevSelected = filterSelect.value;
       filterSelect.innerHTML = '<option value="ALL">All Months</option>';
@@ -1183,6 +1145,29 @@
       if ([...filterSelect.options].some(o => o.value === prevSelected)) {
         filterSelect.value = prevSelected;
       }
+    }
+
+    function renderSessionCardHtml(s) {
+      const wd = getWeekdayLabel(s.date);
+      const { overnight } = computeDurationHours(s.startTime, s.endTime);
+      return `
+        <div class="session-item">
+          <div class="session-top">
+            <div class="session-venue">${escapeHtml(s.venue)}</div>
+            <span class="badge">${formatHourNumber(s.duration)}h</span>
+          </div>
+          <div class="session-meta">
+            <span><strong>${escapeHtml(s.date)}</strong> (${wd})</span>
+            <span>· ${escapeHtml(s.startTime)}–${escapeHtml(s.endTime)}${overnight ? ' (+1d)' : ''}</span>
+            <span class="tag type">${escapeHtml(s.type || 'Open Play')}</span>
+          </div>
+          ${s.notes ? `<div class="session-notes">${escapeHtml(s.notes)}</div>` : ''}
+          <div class="session-actions">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editSession('${s.id}')">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSession('${s.id}')">Delete</button>
+          </div>
+        </div>
+      `;
     }
 
     function renderHistory() {
@@ -1200,7 +1185,7 @@
       });
 
       filtered.sort((a, b) => {
-        const cmp = `${a.date} ${a.startTime}`.localeCompare(`${b.date} ${b.startTime}`);
+        const cmp = `${a.date || ''} ${a.startTime || ''}`.localeCompare(`${b.date || ''} ${b.startTime || ''}`);
         return sortNewestFirst ? -cmp : cmp;
       });
 
@@ -1212,35 +1197,11 @@
       listEl.innerHTML = filtered.map(s => renderSessionCardHtml(s)).join('');
     }
 
-    function renderSessionCardHtml(s) {
-      const wd = getWeekdayLabel(s.date);
-      const { overnight } = computeDurationHours(s.startTime, s.endTime);
-      return `
-        <div class="session-item">
-          <div class="session-top">
-            <div class="session-venue">${escapeHtml(s.venue)}</div>
-            <span class="badge">${s.duration}h</span>
-          </div>
-          <div class="session-meta">
-            <span><strong>${s.date}</strong> (${wd})</span>
-            <span>· ${s.startTime}–${s.endTime}${overnight ? ' (+1d)' : ''}</span>
-            <span class="tag type">${escapeHtml(s.type || 'Open Play')}</span>
-          </div>
-          ${s.notes ? `<div class="session-notes">${escapeHtml(s.notes)}</div>` : ''}
-          <div class="session-actions">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="editSession('${s.id}')">Edit</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSession('${s.id}')">Delete</button>
-          </div>
-        </div>
-      `;
-    }
-
     function renderCalendar() {
       const ymStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
       document.getElementById('calMonthTitle').textContent = ymStr;
 
       const firstDayObj = new Date(calYear, calMonth, 1);
-      // Convert Sunday=0..Saturday=6 into Monday=0..Sunday=6
       const startOffset = (firstDayObj.getDay() + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const todayISO = formatDateISO(new Date());
@@ -1302,7 +1263,7 @@
     };
 
     window.quickAddForDate = function(iso) {
-      resetMainForm();
+      clearFormInputs();
       document.getElementById('dateInput').value = iso;
       updateDateAndTimeBadges();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1312,23 +1273,23 @@
       const s = sessions.find(item => item.id === id);
       if (!s) return;
       document.getElementById('editingId').value = s.id;
-      document.getElementById('formTitle').textContent = 'Edit Session';
-      document.getElementById('submitBtn').textContent = 'Update Session';
-      document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+      document.getElementById('formTitle').textContent = '编辑打球记录';
+      document.getElementById('submitBtn').textContent = '更新记录';
+      document.getElementById('cancelEditBtn').style.display = 'block';
       document.getElementById('presetSelect').value = '';
       document.getElementById('venueInput').value = s.venue;
       document.getElementById('dateInput').value = s.date;
-      document.getElementById('typeSelect').value = s.type || 'Open Play';
       document.getElementById('startTimeInput').value = s.startTime;
       document.getElementById('endTimeInput').value = s.endTime;
       document.getElementById('durationInput').value = s.duration;
+      document.getElementById('typeSelect').value = s.type || 'Open Play';
       document.getElementById('notesInput').value = s.notes || '';
       updateDateAndTimeBadges();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     window.deleteSession = function(id) {
-      if (!confirm('Delete this session record?')) return;
+      if (!confirm('确定删除这条记录吗？')) return;
       sessions = sessions.filter(s => s.id !== id);
       saveSessions();
       refreshAll();
@@ -1340,14 +1301,13 @@
       renderCalendar();
     }
 
-    // Event Listeners
     document.addEventListener('DOMContentLoaded', () => {
       loadData();
       renderPresetDropdown();
-      resetMainForm();
+      clearFormInputs();
       refreshAll();
 
-      // Preset select auto-fill
+      // 预设自动填充
       document.getElementById('presetSelect').addEventListener('change', (e) => {
         const val = e.target.value;
         if (val === '') return;
@@ -1363,25 +1323,46 @@
         updateDateAndTimeBadges();
       });
 
-      document.getElementById('dateInput').addEventListener('change', updateDateAndTimeBadges);
-      document.getElementById('startTimeInput').addEventListener('change', autoCalculateDuration);
-      document.getElementById('endTimeInput').addEventListener('change', autoCalculateDuration);
-      document.getElementById('recalcDurationBtn').addEventListener('click', autoCalculateDuration);
-      document.getElementById('resetFormBtn').addEventListener('click', resetMainForm);
-      document.getElementById('cancelEditBtn').addEventListener('click', resetMainForm);
+      // 当起止时间都填写且时长为空时自动算出时长；若已手动填时长则保持尊重
+      const maybeAutoHours = () => {
+        updateDateAndTimeBadges();
+        const durationEl = document.getElementById('durationInput');
+        if (!durationEl.value) {
+          const { hours } = computeDurationHours(
+            document.getElementById('startTimeInput').value,
+            document.getElementById('endTimeInput').value
+          );
+          if (hours > 0) durationEl.value = hours;
+        }
+      };
 
-      // Submit Main Form
+      document.getElementById('dateInput').addEventListener('change', updateDateAndTimeBadges);
+      document.getElementById('startTimeInput').addEventListener('change', maybeAutoHours);
+      document.getElementById('endTimeInput').addEventListener('change', maybeAutoHours);
+
+      document.getElementById('clearFormBtn').addEventListener('click', clearFormInputs);
+      document.getElementById('cancelEditBtn').addEventListener('click', clearFormInputs);
+
       document.getElementById('sessionForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const editingId = document.getElementById('editingId').value;
+        let durationVal = parseFloat(document.getElementById('durationInput').value);
+        if (!durationVal || durationVal <= 0) {
+          const calc = computeDurationHours(
+            document.getElementById('startTimeInput').value,
+            document.getElementById('endTimeInput').value
+          );
+          durationVal = calc.hours || 0;
+        }
+
         const record = {
           id: editingId || `sess-${Date.now()}`,
           venue: document.getElementById('venueInput').value.trim(),
           date: document.getElementById('dateInput').value,
-          type: document.getElementById('typeSelect').value,
           startTime: document.getElementById('startTimeInput').value,
           endTime: document.getElementById('endTimeInput').value,
-          duration: parseFloat(document.getElementById('durationInput').value) || 0,
+          duration: durationVal,
+          type: document.getElementById('typeSelect').value,
           notes: document.getElementById('notesInput').value.trim()
         };
 
@@ -1401,7 +1382,7 @@
           calYear = dt.getFullYear();
           calMonth = dt.getMonth();
         }
-        resetMainForm();
+        clearFormInputs();
         refreshAll();
       });
 
@@ -1442,7 +1423,7 @@
         renderCalendar();
       });
 
-      // Preset Modal controls
+      // Preset Modal
       const presetModal = document.getElementById('presetModal');
       document.getElementById('openPresetModalBtn').addEventListener('click', () => {
         resetPresetEditorForm();
@@ -1456,7 +1437,6 @@
         if (e.target === presetModal) presetModal.classList.remove('open');
       });
 
-      // Auto-calc hours inside Preset modal
       const autoCalcPresetHours = () => {
         const s = document.getElementById('presetStartInput').value;
         const end = document.getElementById('presetEndInput').value;
@@ -1475,7 +1455,7 @@
         const duration = parseFloat(document.getElementById('presetDurationInput').value) || 0;
 
         if (!venue || !startTime || !endTime || duration <= 0) {
-          alert('Please fill in venue, start time, end time, and valid hours.');
+          alert('请填写场馆名称、起止时间和有效时长。');
           return;
         }
 
@@ -1505,7 +1485,7 @@
       document.getElementById('cancelPresetEditBtn').addEventListener('click', resetPresetEditorForm);
 
       document.getElementById('resetDefaultPresetsBtn').addEventListener('click', () => {
-        if (!confirm('Restore the original 5 fixed session presets?')) return;
+        if (!confirm('恢复默认 5 条固定场次吗？')) return;
         presets = sortPresetsMonToSun(DEFAULT_PRESETS);
         savePresets();
         renderPresetDropdown();
@@ -1526,11 +1506,10 @@
           `"${(s.type || '').replace(/"/g, '""')}"`,
           `"${(s.notes || '').replace(/"/g, '""')}"`
         ].join(','));
-        const csvContent = [headers.join(','), ...rows].join('\n');
-        downloadFile(csvContent, `pickleball_sessions_${formatDateISO(new Date())}.csv`, 'text/csv;charset=utf-8;');
+        downloadFile([headers.join(','), ...rows].join('\n'), `pickleball_sessions_${formatDateISO(new Date())}.csv`, 'text/csv;charset=utf-8;');
       });
 
-      // Backup JSON (includes both sessions & custom presets)
+      // Backup JSON
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
         const payload = {
           exportedAt: new Date().toISOString(),
