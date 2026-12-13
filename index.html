@@ -42,6 +42,7 @@
       margin: 0 auto;
     }
 
+    /* Top Centered Brand Header */
     .top-brand {
       text-align: center;
       margin-bottom: 16px;
@@ -64,6 +65,7 @@
       margin-top: 4px;
     }
 
+    /* Stats Cards */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -93,6 +95,7 @@
       font-weight: 500;
     }
 
+    /* Cards */
     .card {
       background: var(--card);
       border-radius: var(--radius);
@@ -124,6 +127,7 @@
       gap: 6px;
     }
 
+    /* Form Layout */
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -192,6 +196,7 @@
       min-height: 70px;
     }
 
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -286,6 +291,7 @@
       display: block;
     }
 
+    /* History */
     .filter-bar {
       display: flex;
       gap: 8px;
@@ -364,6 +370,7 @@
       justify-content: flex-end;
     }
 
+    /* Calendar */
     .cal-header {
       display: flex;
       align-items: center;
@@ -440,6 +447,7 @@
       border-top: 1px solid #e2e8f0;
     }
 
+    /* Stats & Backup */
     .rank-list {
       display: flex;
       flex-direction: column;
@@ -479,6 +487,7 @@
       min-width: 110px;
     }
 
+    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -555,15 +564,42 @@
       color: var(--muted);
       font-size: 13px;
     }
+
+    /* Non-blocking Toast Banner */
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #162032;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 2000;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- Top Centered Header -->
     <div class="top-brand">
       <h1 class="top-brand-title">🏓 Pickleball Tracker</h1>
       <div class="top-brand-sub">记录每一次挥拍 · 追踪场馆与打球习惯</div>
     </div>
 
+    <!-- 3 Stat Cards -->
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-value" id="statSessions">0</div>
@@ -579,6 +615,7 @@
       </div>
     </div>
 
+    <!-- Log Session Card -->
     <div class="card">
       <div class="card-header">
         <h2 class="card-title" id="formTitle">+ 记录一次打球</h2>
@@ -650,12 +687,14 @@
       </form>
     </div>
 
+    <!-- Navigation Tabs -->
     <div class="tabs">
       <button type="button" class="tab-btn active" data-tab="historyTab">History</button>
       <button type="button" class="tab-btn" data-tab="calendarTab">Calendar</button>
       <button type="button" class="tab-btn" data-tab="statsTab">Stats &amp; Backup</button>
     </div>
 
+    <!-- Tab 1: History -->
     <div class="view-panel active" id="historyTab">
       <div class="card">
         <div class="card-header">
@@ -674,6 +713,7 @@
       </div>
     </div>
 
+    <!-- Tab 2: Calendar -->
     <div class="view-panel" id="calendarTab">
       <div class="card">
         <div class="cal-header">
@@ -697,6 +737,7 @@
       </div>
     </div>
 
+    <!-- Tab 3: Stats & Backup -->
     <div class="view-panel" id="statsTab">
       <div class="card">
         <div class="card-header">
@@ -726,6 +767,7 @@
     </div>
   </div>
 
+  <!-- Edit Presets Modal -->
   <div class="modal-backdrop" id="presetModal">
     <div class="modal-card">
       <div class="card-header">
@@ -767,7 +809,10 @@
             <input type="time" id="presetStartInput" value="19:30" />
           </div>
           <div class="form-group">
-            <label for="presetEndInput">End (24h) *</label>
+            <label for="presetEndInput">
+              <span>End (24h) *</span>
+              <span class="badge overnight" id="presetOvernightBadge" style="display:none;">+1d</span>
+            </label>
             <input type="time" id="presetEndInput" value="21:30" />
           </div>
           <div class="form-group">
@@ -793,6 +838,8 @@
     </div>
   </div>
 
+  <div class="toast-banner" id="toastBanner"></div>
+
   <script>
     const STORAGE_KEYS = {
       SESSIONS: 'pickleball_tracker_sessions_v1',
@@ -816,6 +863,17 @@
     let calYear = new Date().getFullYear();
     let calMonth = new Date().getMonth();
     let selectedCalDate = formatDateISO(new Date());
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2400);
+    }
 
     function formatDateISO(dateObj) {
       const y = dateObj.getFullYear();
@@ -902,12 +960,20 @@
     }
 
     function saveSessions() {
-      localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+      try {
+        localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+      } catch (e) {
+        showToast('Storage write failed');
+      }
     }
 
     function savePresets() {
       presets = sortPresetsMonToSun(presets);
-      localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(presets));
+      try {
+        localStorage.setItem(STORAGE_KEYS.PRESETS, JSON.stringify(presets));
+      } catch (e) {
+        showToast('Preset storage write failed');
+      }
     }
 
     function renderPresetDropdown() {
@@ -956,6 +1022,16 @@
       }).join('');
     }
 
+    function updatePresetModalOvernightBadge() {
+      const s = document.getElementById('presetStartInput').value;
+      const end = document.getElementById('presetEndInput').value;
+      const { hours, overnight } = computeDurationHours(s, end);
+      document.getElementById('presetOvernightBadge').style.display = overnight ? 'inline-flex' : 'none';
+      if (hours > 0) {
+        document.getElementById('presetDurationInput').value = hours;
+      }
+    }
+
     window.startEditPreset = function(idx) {
       const p = presets[idx];
       if (!p) return;
@@ -968,15 +1044,16 @@
       document.getElementById('presetEndInput').value = p.endTime;
       document.getElementById('presetDurationInput').value = p.duration;
       document.getElementById('cancelPresetEditRow').style.display = 'block';
+      updatePresetModalOvernightBadge();
     };
 
     window.deletePreset = function(idx) {
-      if (!confirm('Delete this preset?')) return;
       presets.splice(idx, 1);
       savePresets();
       renderPresetDropdown();
       renderPresetModalList();
       resetPresetEditorForm();
+      showToast('Preset deleted');
     };
 
     function resetPresetEditorForm() {
@@ -989,6 +1066,7 @@
       document.getElementById('presetEndInput').value = '21:30';
       document.getElementById('presetDurationInput').value = '2';
       document.getElementById('cancelPresetEditRow').style.display = 'none';
+      updatePresetModalOvernightBadge();
     }
 
     function updateDateAndTimeBadges() {
@@ -1231,10 +1309,10 @@
     };
 
     window.deleteSession = function(id) {
-      if (!confirm('Delete this session?')) return;
       sessions = sessions.filter(s => s.id !== id);
       saveSessions();
       refreshAll();
+      showToast('Session deleted');
     };
 
     function refreshAll() {
@@ -1280,7 +1358,10 @@
       document.getElementById('startTimeInput').addEventListener('change', maybeAutoHours);
       document.getElementById('endTimeInput').addEventListener('change', maybeAutoHours);
 
-      document.getElementById('clearFormBtn').addEventListener('click', clearFormInputs);
+      document.getElementById('clearFormBtn').addEventListener('click', () => {
+        clearFormInputs();
+        showToast('Form cleared');
+      });
       document.getElementById('cancelEditBtn').addEventListener('click', clearFormInputs);
 
       document.getElementById('sessionForm').addEventListener('submit', (e) => {
@@ -1311,8 +1392,10 @@
         if (editingId) {
           const idx = sessions.findIndex(s => s.id === editingId);
           if (idx !== -1) sessions[idx] = record;
+          showToast('Session updated');
         } else {
           sessions.push(record);
+          showToast('Session saved');
         }
 
         saveSessions();
@@ -1373,14 +1456,8 @@
         if (e.target === presetModal) presetModal.classList.remove('open');
       });
 
-      const autoCalcPresetHours = () => {
-        const s = document.getElementById('presetStartInput').value;
-        const end = document.getElementById('presetEndInput').value;
-        const { hours } = computeDurationHours(s, end);
-        if (hours > 0) document.getElementById('presetDurationInput').value = hours;
-      };
-      document.getElementById('presetStartInput').addEventListener('change', autoCalcPresetHours);
-      document.getElementById('presetEndInput').addEventListener('change', autoCalcPresetHours);
+      document.getElementById('presetStartInput').addEventListener('change', updatePresetModalOvernightBadge);
+      document.getElementById('presetEndInput').addEventListener('change', updatePresetModalOvernightBadge);
 
       document.getElementById('savePresetBtn').addEventListener('click', () => {
         const venue = document.getElementById('presetVenueInput').value.trim();
@@ -1391,7 +1468,7 @@
         const duration = parseFloat(document.getElementById('presetDurationInput').value) || 0;
 
         if (!venue || !startTime || !endTime || duration <= 0) {
-          alert('Please enter venue, start/end time, and valid hours.');
+          showToast('Please enter venue, times & hours');
           return;
         }
 
@@ -1408,8 +1485,10 @@
 
         if (editIdx >= 0) {
           presets[editIdx] = item;
+          showToast('Preset updated');
         } else {
           presets.push(item);
+          showToast('Preset added');
         }
 
         savePresets();
@@ -1421,12 +1500,12 @@
       document.getElementById('cancelPresetEditBtn').addEventListener('click', resetPresetEditorForm);
 
       document.getElementById('resetDefaultPresetsBtn').addEventListener('click', () => {
-        if (!confirm('Reset to default 5 presets?')) return;
         presets = sortPresetsMonToSun(DEFAULT_PRESETS);
         savePresets();
         renderPresetDropdown();
         renderPresetModalList();
         resetPresetEditorForm();
+        showToast('Default presets restored');
       });
 
       document.getElementById('exportCsvBtn').addEventListener('click', () => {
@@ -1442,11 +1521,13 @@
           `"${(s.notes || '').replace(/"/g, '""')}"`
         ].join(','));
         downloadFile([headers.join(','), ...rows].join('\n'), `pickleball_sessions_${formatDateISO(new Date())}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV exported');
       });
 
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
         const payload = { exportedAt: new Date().toISOString(), sessions, presets };
         downloadFile(JSON.stringify(payload, null, 2), `pickleball_backup_${formatDateISO(new Date())}.json`, 'application/json');
+        showToast('JSON backup exported');
       });
 
       document.getElementById('importJsonBtn').addEventListener('click', () => {
@@ -1470,14 +1551,14 @@
                 renderPresetDropdown();
               }
             } else {
-              alert('Invalid backup JSON format.');
+              showToast('Invalid JSON format');
               return;
             }
             saveSessions();
             refreshAll();
-            alert('Backup restored successfully!');
+            showToast('Backup restored');
           } catch (err) {
-            alert('Failed to parse JSON file.');
+            showToast('Failed to read JSON file');
           }
           e.target.value = '';
         };
