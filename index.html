@@ -372,7 +372,7 @@
       justify-content: flex-end;
     }
 
-    /* Calendar */
+    /* Calendar (Sun to Sat) */
     .cal-header {
       display: flex;
       align-items: center;
@@ -562,6 +562,21 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
+    }
+
+    /* Stats Period Filter Bar */
+    .stats-filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .stats-filter-bar select {
+      flex: 1;
+      min-width: 120px;
+      padding: 9px 11px;
+      font-size: 13px;
     }
 
     /* Data Export & Restore */
@@ -802,7 +817,7 @@
       </div>
     </div>
 
-    <!-- Tab 2: Calendar -->
+    <!-- Tab 2: Calendar (Sun to Sat) -->
     <div class="view-panel" id="calendarTab">
       <div class="card">
         <div class="cal-header">
@@ -826,8 +841,24 @@
       </div>
     </div>
 
-    <!-- Tab 3: Stats & Backup (with Visual Charts 📊) -->
+    <!-- Tab 3: Stats & Backup (with Period Filter & Visual Charts 📊) -->
     <div class="view-panel" id="statsTab">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔍 Filter Charts</h2>
+          <span class="badge" id="statsFilteredBadge">0x · 0h</span>
+        </div>
+        <div class="stats-filter-bar">
+          <select id="statsFilterMode">
+            <option value="ALL">All Time</option>
+            <option value="YEAR">By Year</option>
+            <option value="MONTH">By Month</option>
+            <option value="WEEK">By Week (Mon–Sun)</option>
+          </select>
+          <select id="statsPeriodValue" style="display:none;"></select>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">📊 Weekly Activity (Mon–Sun)</h2>
@@ -1037,7 +1068,7 @@
     }
 
     function loadData() {
-      // Load existing sessions without overwriting or losing user records
+      // Preserve existing user session history
       try {
         const rawSessions = localStorage.getItem(STORAGE_KEYS.SESSIONS);
         sessions = rawSessions ? JSON.parse(rawSessions) : [];
@@ -1045,7 +1076,7 @@
         sessions = [];
       }
 
-      // Load presets and migrate old St. Lawrence 12:00-14:00 to 14:30-16:30 if present
+      // Load presets and automatically migrate old St. Lawrence 12:00-14:00 to 14:30-16:30
       try {
         const rawPresets = localStorage.getItem(STORAGE_KEYS.PRESETS);
         if (rawPresets) {
@@ -1223,6 +1254,90 @@
       return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '');
     }
 
+    // Compute Mon-Sun week key & range label for a YYYY-MM-DD date string
+    function getMonSunWeekInfo(isoStr) {
+      const dt = parseLocalDate(isoStr);
+      if (!dt || isNaN(dt)) return null;
+      const day = dt.getDay(); // 0=Sun..6=Sat
+      const diffToMon = (day + 6) % 7; // Mon=0..Sun=6
+      const mon = new Date(dt);
+      mon.setDate(dt.getDate() - diffToMon);
+      const sun = new Date(mon);
+      sun.setDate(mon.getDate() + 6);
+      const startISO = formatDateISO(mon);
+      const endISO = formatDateISO(sun);
+      return {
+        key: startISO,
+        label: `${startISO} ~ ${endISO}`
+      };
+    }
+
+    function syncStatsPeriodOptions() {
+      const mode = document.getElementById('statsFilterMode').value;
+      const valSelect = document.getElementById('statsPeriodValue');
+      const prevVal = valSelect.value;
+
+      if (mode === 'ALL') {
+        valSelect.style.display = 'none';
+        valSelect.innerHTML = '';
+        return;
+      }
+
+      valSelect.style.display = 'block';
+      const todayISO = formatDateISO(new Date());
+
+      if (mode === 'YEAR') {
+        const years = new Set([todayISO.slice(0, 4)]);
+        sessions.forEach(s => {
+          if (s.date && s.date.length >= 4) years.add(s.date.slice(0, 4));
+        });
+        const sortedYears = [...years].sort((a, b) => b.localeCompare(a));
+        valSelect.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
+        valSelect.value = sortedYears.includes(prevVal) ? prevVal : sortedYears[0];
+      } else if (mode === 'MONTH') {
+        const months = new Set([todayISO.slice(0, 7)]);
+        sessions.forEach(s => {
+          if (s.date && s.date.length >= 7) months.add(s.date.slice(0, 7));
+        });
+        const sortedMonths = [...months].sort((a, b) => b.localeCompare(a));
+        valSelect.innerHTML = sortedMonths.map(m => `<option value="${m}">${m}</option>`).join('');
+        valSelect.value = sortedMonths.includes(prevVal) ? prevVal : sortedMonths[0];
+      } else if (mode === 'WEEK') {
+        const weekMap = new Map();
+        const currentWeek = getMonSunWeekInfo(todayISO);
+        if (currentWeek) weekMap.set(currentWeek.key, currentWeek.label);
+
+        sessions.forEach(s => {
+          const info = getMonSunWeekInfo(s.date);
+          if (info) weekMap.set(info.key, info.label);
+        });
+
+        const sortedWeeks = [...weekMap.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+        valSelect.innerHTML = sortedWeeks
+          .map(([k, label]) => `<option value="${k}">${label}</option>`)
+          .join('');
+        valSelect.value = weekMap.has(prevVal) ? prevVal : sortedWeeks[0][0];
+      }
+    }
+
+    function getFilteredStatsSessions() {
+      const mode = document.getElementById('statsFilterMode').value;
+      const periodVal = document.getElementById('statsPeriodValue').value;
+
+      if (mode === 'ALL' || !periodVal) return sessions;
+
+      return sessions.filter(s => {
+        if (!s.date) return false;
+        if (mode === 'YEAR') return s.date.startsWith(periodVal);
+        if (mode === 'MONTH') return s.date.startsWith(periodVal);
+        if (mode === 'WEEK') {
+          const info = getMonSunWeekInfo(s.date);
+          return info && info.key === periodVal;
+        }
+        return true;
+      });
+    }
+
     function renderStats() {
       const totalSessions = sessions.length;
       const totalHours = sessions.reduce((acc, s) => acc + (parseFloat(s.duration) || 0), 0);
@@ -1232,9 +1347,19 @@
       document.getElementById('statHours').textContent = formatHourNumber(totalHours);
       document.getElementById('statVenues').textContent = uniqueVenues;
 
-      // 1. Weekly Activity Chart (Mon-Sun)
+      // Sync period options and filter sessions for Weekly & Venue charts
+      syncStatsPeriodOptions();
+      const mode = document.getElementById('statsFilterMode').value;
+      const periodVal = document.getElementById('statsPeriodValue').value;
+      const filteredSessions = getFilteredStatsSessions();
+
+      const filteredHours = filteredSessions.reduce((acc, s) => acc + (parseFloat(s.duration) || 0), 0);
+      document.getElementById('statsFilteredBadge').textContent =
+        `${filteredSessions.length}x · ${formatHourNumber(filteredHours)}h`;
+
+      // 1. Weekly Activity Chart (Mon-Sun) from filtered sessions
       const dayHours = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
-      sessions.forEach(s => {
+      filteredSessions.forEach(s => {
         const dt = parseLocalDate(s.date);
         if (dt && !isNaN(dt)) {
           dayHours[dt.getDay()] += parseFloat(s.duration) || 0;
@@ -1255,9 +1380,9 @@
         `;
       }).join('');
 
-      // 2. Venue Distribution Visual Bar Chart
+      // 2. Venue Distribution Visual Bar Chart from filtered sessions
       const venueCounts = {};
-      sessions.forEach(s => {
+      filteredSessions.forEach(s => {
         const v = (s.venue || '').trim();
         if (!v) return;
         if (!venueCounts[v]) venueCounts[v] = { count: 0, hours: 0 };
@@ -1282,18 +1407,26 @@
               </div>
             `;
           }).join('')
-        : '<div class="empty-state">No sessions logged yet.</div>';
+        : '<div class="empty-state">No sessions in this period.</div>';
 
       // 3. Monthly Hours Visual Bar Chart
-      const monthCounts = {};
+      const allMonthCounts = {};
+      const displayedMonthCounts = {};
       sessions.forEach(s => {
         const ym = (s.date || '').slice(0, 7);
         if (!ym) return;
-        if (!monthCounts[ym]) monthCounts[ym] = { count: 0, hours: 0 };
-        monthCounts[ym].count += 1;
-        monthCounts[ym].hours += parseFloat(s.duration) || 0;
+        if (!allMonthCounts[ym]) allMonthCounts[ym] = { count: 0, hours: 0 };
+        allMonthCounts[ym].count += 1;
+        allMonthCounts[ym].hours += parseFloat(s.duration) || 0;
+
+        if (mode !== 'YEAR' || !periodVal || ym.startsWith(periodVal)) {
+          if (!displayedMonthCounts[ym]) displayedMonthCounts[ym] = { count: 0, hours: 0 };
+          displayedMonthCounts[ym].count += 1;
+          displayedMonthCounts[ym].hours += parseFloat(s.duration) || 0;
+        }
       });
-      const monthEntries = Object.entries(monthCounts).sort((a, b) => b[0].localeCompare(a[0]));
+      const allMonthEntries = Object.entries(allMonthCounts).sort((a, b) => b[0].localeCompare(a[0]));
+      const monthEntries = Object.entries(displayedMonthCounts).sort((a, b) => b[0].localeCompare(a[0]));
       const maxMonthHours = monthEntries.length ? Math.max(...monthEntries.map(e => e[1].hours), 1) : 1;
 
       document.getElementById('monthlyRankList').innerHTML = monthEntries.length
@@ -1313,11 +1446,11 @@
           }).join('')
         : '<div class="empty-state">No monthly data yet.</div>';
 
-      // Update Month Filter Dropdown
+      // Update History Tab Month Filter Dropdown
       const filterSelect = document.getElementById('monthFilter');
       const prevSelected = filterSelect.value;
       filterSelect.innerHTML = '<option value="ALL">All Months</option>';
-      monthEntries.forEach(([ym]) => {
+      allMonthEntries.forEach(([ym]) => {
         const opt = document.createElement('option');
         opt.value = ym;
         opt.textContent = ym;
@@ -1597,6 +1730,13 @@
       });
       document.getElementById('searchInput').addEventListener('input', renderHistory);
       document.getElementById('monthFilter').addEventListener('change', renderHistory);
+
+      // Stats & Charts period filters
+      document.getElementById('statsFilterMode').addEventListener('change', () => {
+        syncStatsPeriodOptions();
+        renderStats();
+      });
+      document.getElementById('statsPeriodValue').addEventListener('change', renderStats);
 
       document.getElementById('prevMonthBtn').addEventListener('click', () => {
         calMonth--;
